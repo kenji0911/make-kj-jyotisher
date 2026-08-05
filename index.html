@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10162B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>吠陀占星練習</title>
+<style>
+:root{--bg:#10162B;--panel:#1A2240;--panel2:#232C52;--ink:#F2EDE0;--muted:#9AA3C0;--saf:#E8A33D;--line:rgba(242,237,224,.14);
+--fire:#E2574C;--earth:#D9A441;--air:#63B98C;--water:#5B96D6;--ok:#63B98C;--bad:#E2574C}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:"PingFang TC","Heiti TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-size:16px;line-height:1.65;min-height:100vh;padding-bottom:70px}
+header{padding:18px 16px 10px;text-align:center}
+header h1{font-size:19px;font-weight:600;letter-spacing:.35em;text-indent:.35em;color:var(--saf)}
+header p{font-size:12px;color:var(--muted);letter-spacing:.15em;margin-top:2px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--panel);border-top:1px solid var(--line);z-index:9;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:none;color:var(--muted);font-size:14px;padding:12px 0 10px;font-family:inherit;cursor:pointer}
+nav button.on{color:var(--saf);font-weight:600}
+main{max-width:560px;margin:0 auto;padding:6px 14px 20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 14px;font-size:14px;font-family:inherit;cursor:pointer}
+.chip.on{border-color:var(--saf);color:var(--saf);background:rgba(232,163,61,.12)}
+.lbl{font-size:12px;color:var(--muted);letter-spacing:.1em;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.qcat{font-size:12px;color:var(--saf);letter-spacing:.1em}
+.qtext{font-size:18px;font-weight:600;margin:8px 0 14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.opts button{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:12px 8px;font-size:15px;font-family:inherit;cursor:pointer}
+.opts button.right{border-color:var(--ok);background:rgba(99,185,140,.16);color:var(--ok)}
+.opts button.wrong{border-color:var(--bad);background:rgba(226,87,76,.16);color:var(--bad)}
+.fillrow{display:flex;gap:8px}
+.fillrow input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:11px 12px;font-size:16px;font-family:inherit}
+.fillrow input:focus{outline:none;border-color:var(--saf)}
+.btn{background:var(--saf);color:#221A08;border:none;border-radius:10px;padding:11px 18px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--muted);font-weight:400}
+.fb{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;display:none}
+.fb .verdict{font-size:16px;font-weight:600}
+.fb .verdict.ok{color:var(--ok)} .fb .verdict.no{color:var(--bad)}
+.expl{margin-top:10px;font-size:14.5px}
+.expl b{color:var(--saf);font-weight:600}
+.expl .blk{background:var(--panel2);border-radius:10px;padding:10px 12px;margin-top:8px}
+.miniwheel{margin:12px auto 0;max-width:250px}
+.scorebar{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:12px;justify-content:center}
+.scorebar b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:10px}
+th,td{border:1px solid var(--line);padding:5px 6px;text-align:center}
+th{background:var(--panel2);color:var(--muted);font-weight:500}
+td.rowh{background:var(--panel2);color:var(--saf);white-space:nowrap}
+td input{width:100%;min-width:64px;background:none;border:none;border-bottom:1px solid var(--line);color:var(--ink);font-size:13.5px;text-align:center;font-family:inherit;padding:3px 1px}
+td input:focus{outline:none;border-bottom-color:var(--saf)}
+td.cok input{border-bottom-color:var(--ok);color:var(--ok)}
+td.cbad{background:rgba(226,87,76,.12)}
+td.cbad input{border-bottom-color:var(--bad);color:var(--bad)}
+td .ansfix{display:block;font-size:11.5px;color:var(--ok);margin-top:2px}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.wheelbox{max-width:400px;margin:8px auto 0}
+.legend{display:flex;justify-content:center;gap:14px;font-size:13px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.signinfo{display:none}
+details{margin-top:16px;font-size:13.5px;color:var(--muted)}
+details summary{cursor:pointer;color:var(--saf)}
+details ol{padding-left:20px;margin-top:6px}
+.footrow{display:flex;justify-content:center;gap:10px;margin-top:18px}
+svg text{font-family:inherit}
+.view{display:none}.view.on{display:block}
+</style>
+</head>
+<body>
+<header><h1>吠陀占星練習</h1><p>星座 × 行星 隨身題庫</p></header>
+<main>
+
+<section id="v-quiz" class="view on">
+  <div class="lbl">題庫</div>
+  <div class="chips" id="bankChips"></div>
+  <div class="lbl">模式</div>
+  <div class="chips" id="modeChips"></div>
+  <div class="card">
+    <div class="qcat" id="qcat"></div>
+    <div class="qtext" id="qtext"></div>
+    <div id="qbody"></div>
+    <div class="fb" id="fb">
+      <div class="verdict" id="verdict"></div>
+      <div class="expl" id="expl"></div>
+      <div class="miniwheel" id="miniwheel"></div>
+      <div style="text-align:right;margin-top:12px"><button class="btn" id="nextBtn">下一題</button></div>
+    </div>
+  </div>
+  <div class="scorebar"><span>本次 <b id="sScore">0</b> / <b id="sTot">0</b></span><span>連對 <b id="sStreak">0</b></span><span>待加強 <b id="sWeak">0</b> 題</span></div>
+  <div class="footrow"><button class="chip" id="resetBtn">重設練習紀錄</button></div>
+  <details><summary>怎麼把這個工具放到手機主畫面？</summary>
+    <ol>
+      <li>iPhone：用 Safari 開啟本檔 → 分享按鈕 → 「加入主畫面」。</li>
+      <li>Android：用 Chrome 開啟 → 右上選單 → 「加到主畫面」。</li>
+      <li>之後從主畫面圖示開啟，離線可用，練習紀錄會自動保存在這台裝置。</li>
+    </ol>
+  </details>
+</section>
+
+<section id="v-exam" class="view">
+  <div class="lbl">選擇要驗收的表</div>
+  <div class="chips" id="examChips"></div>
+  <p style="font-size:13px;color:var(--muted);margin-top:8px">照講義原表逐格填空。填完按「對答案」，答錯的格子會顯示正解。</p>
+  <div class="tblwrap" id="examBox"></div>
+  <div class="footrow">
+    <button class="btn" id="examCheck">對答案</button>
+    <button class="btn ghost" id="examReset">清空重填</button>
+  </div>
+  <div class="scorebar"><span id="examScore"></span></div>
+</section>
+
+<section id="v-wheel" class="view">
+  <p style="font-size:13.5px;color:var(--muted);margin-top:6px">十二星座輪。顏色＝元素，扇形內小字＝廟主星。點任一扇形看該星座完整資料；「日月」居中、水金火木土往兩側對稱展開，旺弱永遠是穿過圓心的對沖線。</p>
+  <div class="wheelbox" id="bigWheel"></div>
+  <div class="legend">
+    <span><i style="background:var(--fire)"></i>火</span><span><i style="background:var(--earth)"></i>土</span>
+    <span><i style="background:var(--air)"></i>風</span><span><i style="background:var(--water)"></i>水</span>
+  </div>
+  <div class="card signinfo" id="signInfo"></div>
+</section>
+
+</main>
+<nav>
+  <button data-v="quiz" class="on">練習</button>
+  <button data-v="exam">整表驗收</button>
+  <button data-v="wheel">輪盤</button>
+</nav>
+
+<script>
+/* ================= 資料層（題庫）=================
+   要新增講義：照 BANKS 的格式加一個物件即可，引擎不用改。 */
+
+const ELN=['火','土','風','水'], CLN=['基礎','固定','變動'];
+const CASTE={'火':'剎帝利','土':'吠舍','風':'首陀羅','水':'婆羅門'};
+const SIGNS=[];
+const SNAME=['牡羊座','金牛座','雙子座','巨蟹座','獅子座','處女座','天秤座','天蠍座','射手座','摩羯座','水瓶座','雙魚座'];
+const SEN=['aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius','capricorn','aquarius','pisces'];
+const SALT=[['白羊'],[],[],[],[],[],[],['天蝎'],['人馬'],['山羊','魔羯'],['寶瓶'],[]];
+const RULER=['火星','金星','水星','月亮','太陽','水星','金星','火星、計都','木星','土星','土星、羅喉','木星'];
+for(let i=1;i<=12;i++){
+  SIGNS.push({i,name:SNAME[i-1],en:SEN[i-1],alt:SALT[i-1],ruler:RULER[i-1],
+    el:ELN[(i-1)%4],cls:CLN[(i-1)%3],caste:CASTE[ELN[(i-1)%4]],yy:i%2?'陽':'陰'});
+}
+const PAL={'太陽':['sun','su','surya','日'],'月亮':['moon','mo','chandra','soma','月'],'火星':['mars','ma','mangala','火'],
+'水星':['mercury','me','budha','水'],'木星':['jupiter','ju','jp','guru','木'],'金星':['venus','ve','shukra','金'],
+'土星':['saturn','sa','shani','土'],'羅喉':['rahu','ra'],'計都':['ketu','ke']};
+const EX=[ /* 行星, 旺宮idx, 度數, 弱宮idx（旺弱對沖同度數） */
+{p:'太陽',s:1,d:'10°'},{p:'月亮',s:2,d:'3°'},{p:'火星',s:10,d:'28°'},{p:'水星',s:6,d:'15°'},
+{p:'木星',s:4,d:'5°'},{p:'金星',s:12,d:'27°'},{p:'土星',s:7,d:'20°'},
+{p:'羅喉',s:[2,3],d:''},{p:'計都',s:[8,9],d:''}];
+const opp=i=>((i+5)%12)+1;
+EX.forEach(e=>{e.deb=Array.isArray(e.s)?e.s.map(opp):opp(e.s)});
+const EXMN={'太陽':'國王登上火星的戰場（牡羊）最威風；到了講公平的天秤，王權就萎了。',
+'月亮':'月亮求安穩，窩進金牛的沃土最滋養；掉進天蠍的深水就不安。',
+'火星':'將軍爬上摩羯的高山發號施令；回到巨蟹的家裡英雄無用武之地。',
+'水星':'水星在自家處女，又廟又旺；漂進雙魚的迷霧就算不清帳。',
+'木星':'老師在巨蟹（月亮的家）最受供養；在摩羯的公司裡談理想沒人聽。',
+'金星':'藝術家在雙魚的大海浪漫到頂；在處女的放大鏡下美感全失。',
+'土星':'老工匠在天秤按規矩做事最穩；闖進牡羊的戰場只會被嫌慢。',
+'羅喉':'羅喉旺在金牛／雙子，計都正好相反——兩顆影子星永遠對沖。',
+'計都':'計都旺在天蠍／射手，羅喉正好相反——兩顆影子星永遠對沖。'};
+const DEGMN='度數口訣：日10、月3、火28；水15、木5；金27、土20。';
+const RULMN={'水星':'水星管溝通與分析：雙子動口、處女動手。','金星':'金星管享受：金牛享物質、天秤享關係。',
+'火星':'火星管戰鬥：牡羊明刀、天蠍暗箭（計都是天蠍副宮主）。','木星':'木星管信仰與遠方：射手向外闖、雙魚向內修。',
+'土星':'土星管紀律：摩羯蓋制度、水瓶破舊立新（羅喉是水瓶副宮主）。','太陽':'獅子＝太陽，國王坐正中央。','月亮':'巨蟹＝月亮，皇后在國王身邊。'};
+const PLANETS=[
+{p:'太陽',en:'Sun',sk:'Surya',skmn:'蘇利耶',day:'週日',dir:'東',nat:'吉',col:'紅',own:[5],deity:'濕婆、阿格尼',dmn:'太陽＝火，配火神阿格尼。',el:'火',caste:'剎帝利'},
+{p:'月亮',en:'Moon',sk:'Chandra',skmn:'昌德拉（又名 Soma）',day:'週一',dir:'西北',nat:'吉',col:'米白、銀白',own:[4],deity:'弁才天女',dmn:'月光如水，配掌音樂流水的弁才天。',gem:'珍珠',el:'水',caste:'吠舍'},
+{p:'火星',en:'Mars',sk:'Mangala',skmn:'曼加拉',day:'週二',dir:'南',nat:'凶',col:'紅、珊瑚',own:[1,8],deity:'穆如天',dmn:'戰神配戰星。',gem:'珊瑚',el:'火',caste:'剎帝利'},
+{p:'水星',en:'Mercury',sk:'Budha',skmn:'布達（跟佛陀 Buddha 差一個 d）',day:'週三',dir:'北',nat:'吉',col:'綠、祖母綠',own:[3,6],deity:'毗濕奴',dmn:'維持秩序之神，管帳目與條理。',el:'土',caste:'吠舍'},
+{p:'木星',en:'Jupiter',sk:'Guru',skmn:'古魯＝上師，木星就是眾神之師',day:'週四',dir:'東',nat:'大吉',col:'金、黃色',own:[9,12],deity:'祭主仙人（巴釐斯伯地）',dmn:'眾神之師本尊。',gem:'黃藍寶石',el:'空',caste:'婆羅門'},
+{p:'金星',en:'Venus',sk:'Shukra',skmn:'舒克拉',day:'週五',dir:'東南',nat:'吉',col:'白、粉紅藍',own:[2,7],deity:'吉祥天、Sachi',dmn:'財富與美的女神。',gem:'鑽石、白色藍寶石',el:'水',caste:'婆羅門'},
+{p:'土星',en:'Saturn',sk:'Shani',skmn:'沙尼',day:'週六',dir:'西',nat:'大凶',col:'黑、深藍',own:[10,11],deity:'濕婆、哈奴曼',dmn:'苦行與忍耐之神。',gem:'藍寶石',el:'風',caste:'首陀羅'},
+{p:'羅喉',en:'Rāhu',sk:'Rāhu',skmn:'羅喉是被斬下的蛇「頭」',nat:'',col:'灰',own:[11],deity:'杜爾迦、卡利',dmn:'黑暗女神配影子星。',el:'風',caste:'首陀羅'},
+{p:'計都',en:'Ketu',sk:'Ketu',skmn:'計都是無頭的蛇「身」',nat:'',col:'雜色',own:[8],deity:'象神迦涅薩',dmn:'象神也換過頭——配無頭的計都。',el:'火',caste:'首陀羅'}];
+const DAYRULE='曜日順序就是「日、月、火、水、木、金、土」＝週日到週六（跟日文曜日相同），照行星順序數就有答案。';
+const DIRRULE='方位口訣：日、木在東升起；金星偏東南；火星鎮南；土星西沉；月亮退居西北；水星守北。';
+const NATRULE='口訣：木星大吉、土星大凶；火星凶；日、月、水、金為吉。';
+const PCASTERULE='行星種姓口訣:日火＝王族武將（剎帝利）；月水＝商賈（吠舍）;木金＝祭司（婆羅門）;土、羅、計＝勞務（首陀羅）。';
+const OPPRULE='旺弱永遠「對沖、同度數」——只要背旺宮，把星座轉到正對面就是弱宮。';
+
+/* ================= 工具 ================= */
+const $=q=>document.querySelector(q);
+const norm=s=>String(s||'').toLowerCase().replace(/[\s座°度()（）.,，、\/／~～-]/g,'');
+function matchAns(accept,val){const n1=norm(val);return accept.includes(n1)||accept.includes(n1.replace(/[0-9]/g,''))}
+function signAccept(i){const s=SIGNS[i-1];return [norm(s.name),s.en,...s.alt.map(norm)]}
+function signDisp(v,d){return Array.isArray(v)?v.map(x=>SIGNS[x-1].name).join('／'):SIGNS[v-1].name+(d?' '+d:'')}
+function signAcceptAll(v){return Array.isArray(v)?v.flatMap(signAccept):signAccept(v)}
+function planetAccept(p){return p.split('、').flatMap(x=>[norm(x),...(PAL[x]||[])])}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pickN(pool,ans,n){const r=shuffle(pool.filter(x=>x!==ans)).slice(0,n);return shuffle([ans,...r])}
+let store={};try{const raw=localStorage.getItem('jyotishV1');if(raw)store=JSON.parse(raw)}catch(e){}
+store.w=store.w||{};
+function save(){try{localStorage.setItem('jyotishV1',JSON.stringify(store))}catch(e){}}
+
+/* ================= 輪盤 SVG ================= */
+const ELC={'火':'var(--fire)','土':'var(--earth)','風':'var(--air)','水':'var(--water)'};
+const RCHAR={'太陽':'日','月亮':'月','火星':'火','水星':'水','木星':'木','金星':'金','土星':'土'};
+function pol(r,a){const t=(a-90)*Math.PI/180;return [170+r*Math.cos(t),170+r*Math.sin(t)]}
+function wheelSVG(hi,chord,big){
+  hi=hi||[];let s='<svg viewBox="0 0 340 340" role="img" aria-label="十二星座輪盤">';
+  for(let i=1;i<=12;i++){
+    const a0=(i-1)*30,a1=i*30,sg=SIGNS[i-1];
+    const [x0,y0]=pol(160,a0),[x1,y1]=pol(160,a1);
+    const on=hi.includes(i);
+    s+=`<path data-s="${i}" d="M170 170 L${x0.toFixed(1)} ${y0.toFixed(1)} A160 160 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${ELC[sg.el]}" fill-opacity="${on?'0.8':'0.24'}" stroke="${on?'#F2EDE0':'rgba(242,237,224,.25)'}" stroke-width="${on?'2':'1'}"/>`;
+    const am=a0+15,[tx,ty]=pol(122,am),[rx,ry]=pol(88,am);
+    const rc=sg.ruler.split('、').map(p=>RCHAR[p]||p[0]).join('');
+    s+=`<text data-s="${i}" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="${big?15:13}" font-weight="600" fill="#F2EDE0">${sg.name.slice(0,2)}</text>`;
+    s+=`<text data-s="${i}" x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="${big?12:11}" fill="rgba(242,237,224,.65)">${rc}</text>`;
+  }
+  s+='<circle cx="170" cy="170" r="46" fill="#10162B" stroke="rgba(242,237,224,.25)"/>';
+  if(chord){
+    const [ax,ay]=pol(100,(chord[0]-1)*30+15),[bx,by]=pol(100,(chord[1]-1)*30+15);
+    s+=`<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#E8A33D" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+    s+=`<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="6" fill="#E8A33D"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="6" fill="none" stroke="#E8A33D" stroke-width="2.5"/>`;
+    s+='<text x="170" y="166" text-anchor="middle" font-size="12" fill="#E8A33D">實心＝旺</text><text x="170" y="182" text-anchor="middle" font-size="12" fill="#E8A33D">空心＝弱</text>';
+  }
+  s+='</svg>';return s;
+}
+
+/* ================= 出題引擎 ================= */
+/* 每題描述：{wkey 權重鍵, cat, gen()→{text,ansDisp,accept,pool,rule,mn,wheel:{hi,chord},mcOnly}} */
+const QS=[];
+function addQ(bank,wkey,cat,gen){QS.push({bank,wkey,cat,gen})}
+
+SIGNS.forEach(sg=>{
+  const i=sg.i;
+  addQ('sign','ruler:'+i,'掌管行星',()=>{
+    const mainR=sg.ruler.split('、')[0];
+    const partner=SIGNS.filter(x=>x.ruler.split('、')[0]===mainR&&x.i!==i).map(x=>x.i);
+    return {text:sg.name+'的掌管行星是？',ansDisp:sg.ruler,accept:planetAccept(sg.ruler),
+      pool:[...new Set(SIGNS.map(x=>x.ruler))],
+      rule:'以「巨蟹＝月亮、獅子＝太陽」為中心，往兩側依序對稱配出：水星、金星、火星、木星、土星，各管一對星座。',
+      mn:RULMN[mainR],wheel:{hi:[i,...partner]}};
+  });
+  addQ('sign','el:'+i,'元素',()=>({
+    text:sg.name+'的元素是？',ansDisp:sg.el,accept:[norm(sg.el)],pool:ELN,
+    rule:`元素從牡羊開始「火→土→風→水」不斷循環。${sg.name}是第 ${i} 個星座，循環到「${sg.el}」。同元素的三個星座在輪盤上剛好構成正三角。`,
+    mn:null,wheel:{hi:SIGNS.filter(x=>x.el===sg.el).map(x=>x.i)}}));
+  addQ('sign','cls:'+i,'分類',()=>({
+    text:sg.name+'的分類是？',ansDisp:sg.cls,accept:[norm(sg.cls)],pool:CLN,
+    rule:`分類從牡羊開始「基礎→固定→變動」循環。${sg.name}是第 ${i} 個，循環到「${sg.cls}」。同分類的四個星座在輪盤上構成正十字。`,
+    mn:'季節記法：每季開頭是基礎、季中是固定、季末是變動。',wheel:{hi:SIGNS.filter(x=>x.cls===sg.cls).map(x=>x.i)}}));
+  addQ('sign','caste:'+i,'種姓',()=>({
+    text:sg.name+'的種姓是？',ansDisp:sg.caste,accept:[norm(sg.caste)],pool:Object.values(CASTE),
+    rule:`種姓完全由元素決定：火＝剎帝利（王族）、土＝吠舍（商）、風＝首陀羅（僕）、水＝婆羅門（祭司）。${sg.name}屬${sg.el}，所以是${sg.caste}。`,
+    mn:'記「火王、土商、風僕、水僧」四個字對。',wheel:{hi:[i]}}));
+  addQ('sign','yy:'+i,'陰陽',()=>({
+    text:sg.name+'屬陰還是屬陽？',ansDisp:sg.yy+(sg.yy==='陽'?'（男）':'（女）'),accept:[norm(sg.yy)],pool:['陽（男）','陰（女）'],
+    rule:`${sg.name}是第 ${i} 個星座，${i} 是${i%2?'單':'雙'}數 → ${sg.yy}。口訣：單陽雙陰。`,mn:null,wheel:{hi:[i]}}));
+});
+EX.forEach(e=>{
+  if(!Array.isArray(e.s)){
+    addQ('sign','ex:'+e.p,'行星入旺',()=>({
+      text:'哪個行星在'+SIGNS[e.s-1].name+'入旺？（含度數）',ansDisp:e.p+' '+e.d,
+      accept:planetAccept(e.p),pool:EX.filter(x=>!Array.isArray(x.s)).map(x=>x.p+' '+x.d),
+      rule:OPPRULE+`${e.p}旺在${SIGNS[e.s-1].name} ${e.d}，正對面的${SIGNS[e.deb-1].name} ${e.d} 就是它的弱宮。`,
+      mn:EXMN[e.p]+' '+DEGMN,wheel:{hi:[e.s,e.deb],chord:[e.s,e.deb]}}));
+    addQ('sign','ex:'+e.p,'行星入弱',()=>({
+      text:'哪個行星在'+SIGNS[e.deb-1].name+'入弱？（含度數）',ansDisp:e.p+' '+e.d,
+      accept:planetAccept(e.p),pool:EX.filter(x=>!Array.isArray(x.s)).map(x=>x.p+' '+x.d),
+      rule:OPPRULE+`${SIGNS[e.deb-1].name}的正對面是${SIGNS[e.s-1].name}——${e.p}的旺宮，所以${e.p}在這裡入弱，同樣是 ${e.d}。`,
+      mn:EXMN[e.p],wheel:{hi:[e.s,e.deb],chord:[e.s,e.deb]}}));
+  }
+  addQ('planet','ex:'+e.p,'行星入旺',()=>({
+    text:e.p+'在哪個星座入旺？',ansDisp:signDisp(e.s,e.d),accept:signAcceptAll(e.s),
+    pool:EX.map(x=>signDisp(x.s,x.d)),
+    rule:OPPRULE+(Array.isArray(e.s)?'羅喉、計都是一對影子星，旺弱互為對方的位置。':`${e.p}旺在${signDisp(e.s,e.d)}，弱就在對面的${signDisp(e.deb,e.d)}。`),
+    mn:EXMN[e.p]+(Array.isArray(e.s)?'':' '+DEGMN),
+    wheel:{hi:[].concat(e.s,e.deb),chord:Array.isArray(e.s)?null:[e.s,e.deb]}}));
+  addQ('planet','ex:'+e.p,'行星入弱',()=>({
+    text:e.p+'在哪個星座入弱？',ansDisp:signDisp(e.deb,e.d),accept:signAcceptAll(e.deb),
+    pool:EX.map(x=>signDisp(x.deb,x.d)),
+    rule:OPPRULE+`先想旺宮：${e.p}旺在${signDisp(e.s,e.d)}，轉到正對面就是弱宮${signDisp(e.deb,e.d)}。`,
+    mn:EXMN[e.p],wheel:{hi:[].concat(e.s,e.deb),chord:Array.isArray(e.s)?null:[e.s,e.deb]}}));
+});
+PLANETS.forEach(pl=>{
+  addQ('planet','own:'+pl.p,'行星入廟',()=>({
+    text:pl.p+'的廟宮是？',ansDisp:pl.own.map(x=>SIGNS[x-1].name).join('、'),accept:signAcceptAll(pl.own),
+    pool:PLANETS.map(x=>x.own.map(y=>SIGNS[y-1].name).join('、')),
+    rule:'廟宮＝這顆行星「掌管」的星座，跟星座表的掌管行星是同一份資料的兩個方向。',
+    mn:RULMN[pl.p]||null,wheel:{hi:pl.own}}));
+  addQ('planet','sk:'+pl.p,'梵文名',()=>({
+    text:pl.p+'的梵文名是？',ansDisp:pl.sk,accept:[norm(pl.sk),norm(pl.sk).normalize('NFD').replace(/[\u0300-\u036f]/g,'')],
+    pool:PLANETS.map(x=>x.sk),rule:null,mn:'音譯：'+pl.skmn}));
+  addQ('planet','day:'+pl.p,'曜日',()=>{
+    if(!pl.day)return null;
+    return {text:pl.p+'是星期幾的曜日？',ansDisp:pl.day,accept:[norm(pl.day),norm(pl.day.replace('週','星期'))],
+    pool:['週日','週一','週二','週三','週四','週五','週六'],rule:DAYRULE,mn:null}});
+  addQ('planet','dir:'+pl.p,'方位（dik bala）',()=>{
+    if(!pl.dir)return null;
+    return {text:pl.p+'的方位（dik bala 得位方向）是？',ansDisp:pl.dir,accept:[norm(pl.dir)],
+    pool:[...new Set(PLANETS.filter(x=>x.dir).map(x=>x.dir))],rule:DIRRULE,mn:null}});
+  addQ('planet','nat:'+pl.p,'天然吉凶',()=>{
+    if(!pl.nat)return null;
+    return {text:pl.p+'的天然吉凶是？',ansDisp:pl.nat,accept:[norm(pl.nat)],pool:['大吉','吉','凶','大凶'],rule:NATRULE,mn:null}});
+  addQ('planet','col:'+pl.p,'顏色',()=>({
+    text:pl.p+'的代表顏色是？',ansDisp:pl.col,accept:pl.col.split('、').map(norm).concat([norm(pl.col)]),
+    pool:PLANETS.map(x=>x.col),rule:null,mn:'寶石顏色跟行星顏色一致，兩個一起記。'}));
+  addQ('planet','deity:'+pl.p,'神祇',()=>({
+    text:pl.p+'對應的神祇是？',ansDisp:pl.deity,accept:[],mcOnly:true,
+    pool:PLANETS.map(x=>x.deity),rule:null,mn:pl.dmn}));
+  addQ('planet','gem:'+pl.p,'寶石',()=>{
+    if(!pl.gem)return null;
+    return {text:pl.p+'的寶石是？',ansDisp:pl.gem,accept:pl.gem.split('、').map(norm),
+    pool:PLANETS.filter(x=>x.gem).map(x=>x.gem),rule:'寶石顏色＝行星顏色：'+pl.p+'是'+pl.col+'。',mn:null}});
+  addQ('planet','pcaste:'+pl.p,'行星種姓',()=>({
+    text:pl.p+'的種姓是？',ansDisp:pl.caste,accept:[norm(pl.caste)],pool:Object.values(CASTE),rule:PCASTERULE,mn:null}));
+});
+
+/* ================= 練習頁 ================= */
+const BANKS=[{id:'all',label:'全部'},{id:'sign',label:'講義一：星座'},{id:'planet',label:'講義二：行星'}];
+const MODES=[{id:'mix',label:'混合'},{id:'mc',label:'選擇題'},{id:'fill',label:'填空'}];
+let bank=store.bank||'all',mode=store.mode||'mix',cur=null,lastKey='',good=0,tot=0,streak=0;
+function chips(el,items,cur,fn){
+  el.innerHTML='';items.forEach(it=>{
+    const b=document.createElement('button');b.className='chip'+(it.id===cur?' on':'');b.textContent=it.label;
+    b.onclick=()=>fn(it.id);el.appendChild(b)});
+}
+function renderChips(){
+  chips($('#bankChips'),BANKS,bank,id=>{bank=id;store.bank=id;save();renderChips();nextQ()});
+  chips($('#modeChips'),MODES,mode,id=>{mode=id;store.mode=id;save();renderChips();nextQ()});
+}
+function weakCount(){return Object.values(store.w).filter(w=>w>2).length}
+function updBar(){$('#sScore').textContent=good;$('#sTot').textContent=tot;$('#sStreak').textContent=streak;$('#sWeak').textContent=weakCount()}
+function pickQ(){
+  const list=QS.filter(q=>bank==='all'||q.bank===bank);
+  let sum=0;const ws=list.map(q=>{const w=(store.w[q.wkey]||1)*(q.wkey===lastKey?0.15:1);sum+=w;return w});
+  let r=Math.random()*sum;
+  for(let k=0;k<list.length;k++){r-=ws[k];if(r<=0)return list[k]}
+  return list[list.length-1];
+}
+function nextQ(){
+  let d=null,tries=0;
+  while(!d&&tries++<30){const q=pickQ();d=q.gen();if(d)d._q=q}
+  cur=d;lastKey=d._q.wkey;
+  $('#qcat').textContent=(d._q.bank==='sign'?'講義一 · ':'講義二 · ')+d._q.cat;
+  $('#qtext').textContent=d.text;
+  $('#fb').style.display='none';$('#miniwheel').innerHTML='';
+  const useFill=(mode==='fill'||(mode==='mix'&&Math.random()<0.45))&&!d.mcOnly&&d.accept.length;
+  const box=$('#qbody');box.innerHTML='';
+  if(useFill){
+    box.innerHTML='<div class="fillrow"><input id="fin" autocomplete="off" autocapitalize="off" placeholder="輸入答案（中英皆可）"><button class="btn" id="fgo">送出</button></div>';
+    const inp=$('#fin');inp.focus();
+    const go=()=>{if(!inp.value.trim())return;answer(matchAns(d.accept,inp.value),null)};
+    $('#fgo').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+  }else{
+    const opts=pickN([...new Set(d.pool)],d.ansDisp,3);
+    const g=document.createElement('div');g.className='opts';
+    opts.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>answer(t===d.ansDisp,b);g.appendChild(b)});
+    box.appendChild(g);
+  }
+}
+function answer(ok,btn){
+  tot++;const key=cur._q.wkey;
+  if(ok){good++;streak++;store.w[key]=Math.max(1,(store.w[key]||1)-1)}
+  else{streak=0;store.w[key]=Math.min(9,(store.w[key]||1)+3)}
+  save();updBar();
+  document.querySelectorAll('.opts button').forEach(b=>{b.disabled=true;
+    if(b.textContent===cur.ansDisp)b.classList.add('right')});
+  if(btn&&!ok)btn.classList.add('wrong');
+  const fin=$('#fin');if(fin){fin.disabled=true;$('#fgo').disabled=true;fin.style.borderColor=ok?'var(--ok)':'var(--bad)'}
+  $('#verdict').textContent=ok?'答對了':'答錯了 · 正解：'+cur.ansDisp;
+  $('#verdict').className='verdict '+(ok?'ok':'no');
+  let h='';
+  if(!ok||cur.rule){
+    if(cur.rule)h+='<div class="blk"><b>怎麼推</b>　'+cur.rule+'</div>';
+    if(cur.mn)h+='<div class="blk"><b>怎麼記</b>　'+cur.mn+'</div>';
+  }
+  $('#expl').innerHTML=h;
+  if(!ok&&cur.wheel)$('#miniwheel').innerHTML=wheelSVG(cur.wheel.hi,cur.wheel.chord,false);
+  $('#fb').style.display='block';
+  $('#nextBtn').focus();
+}
+$('#nextBtn').onclick=nextQ;
+$('#resetBtn').onclick=()=>{if(confirm('清除錯題權重與練習紀錄？')){store.w={};good=0;tot=0;streak=0;save();updBar();nextQ()}};
+
+/* ================= 整表驗收 ================= */
+const EXAMS=[{id:'sign',label:'星座表'},{id:'planet',label:'行星表'}];
+let exam=EXAMS[0].id,cells=[];
+function buildExam(){
+  cells=[];const box=$('#examBox');$('#examScore').textContent='';
+  let h='<table>';
+  const cell=(accept,ansDisp)=>{const id=cells.length;cells.push({accept,ansDisp});return `<td data-c="${id}"><input autocomplete="off" autocapitalize="off"></td>`};
+  if(exam==='sign'){
+    h+='<tr><th>星座</th><th>掌管行星</th><th>分類</th><th>元素</th><th>種姓</th><th>陰陽</th></tr>';
+    SIGNS.forEach(s=>{h+=`<tr><td class="rowh">${s.i}. ${s.name}</td>`+cell(planetAccept(s.ruler),s.ruler)+cell([norm(s.cls)],s.cls)+cell([norm(s.el)],s.el)+cell([norm(s.caste)],s.caste)+cell([norm(s.yy)],s.yy)+'</tr>'});
+  }else{
+    h+='<tr><th>行星</th><th>入旺</th><th>入弱</th><th>入廟</th><th>曜日</th></tr>';
+    PLANETS.forEach(pl=>{
+      const e=EX.find(x=>x.p===pl.p);
+      h+=`<tr><td class="rowh">${pl.p}</td>`+cell(signAcceptAll(e.s),signDisp(e.s,e.d))+cell(signAcceptAll(e.deb),signDisp(e.deb,e.d))
+        +cell(signAcceptAll(pl.own),pl.own.map(x=>SIGNS[x-1].name).join('、'))
+        +(pl.day?cell([norm(pl.day),norm(pl.day.replace('週','星期'))],pl.day):'<td style="color:var(--muted)">—</td>')+'</tr>'});
+  }
+  h+='</table>';box.innerHTML=h;
+}
+$('#examCheck').onclick=()=>{
+  let ok=0,n=0;
+  document.querySelectorAll('#examBox td[data-c]').forEach(td=>{
+    const c=cells[+td.dataset.c],inp=td.querySelector('input');n++;
+    td.classList.remove('cok','cbad');const fx=td.querySelector('.ansfix');if(fx)fx.remove();
+    if(matchAns(c.accept,inp.value)){td.classList.add('cok');ok++}
+    else{td.classList.add('cbad');const sp=document.createElement('span');sp.className='ansfix';sp.textContent=c.ansDisp;td.appendChild(sp)}
+  });
+  $('#examScore').innerHTML=`本次驗收 <b style="color:var(--saf)">${ok} / ${n}</b>`;
+};
+$('#examReset').onclick=buildExam;
+chipsExam();
+function chipsExam(){chips($('#examChips'),EXAMS,exam,id=>{exam=id;chipsExam();buildExam()})}
+
+/* ================= 輪盤頁 ================= */
+function renderBigWheel(hi){
+  $('#bigWheel').innerHTML=wheelSVG(hi||[],null,true);
+  $('#bigWheel svg').addEventListener('click',e=>{
+    const t=e.target.closest('[data-s]');if(!t)return;
+    const i=+t.dataset.s,s=SIGNS[i-1];
+    const exIn=EX.filter(x=>[].concat(x.s).includes(i)).map(x=>x.p+(x.d?' '+x.d:'')).join('、')||'（無）';
+    const debIn=EX.filter(x=>[].concat(x.deb).includes(i)).map(x=>x.p+(x.d?' '+x.d:'')).join('、')||'（無）';
+    const box=$('#signInfo');box.style.display='block';
+    box.innerHTML=`<div class="qcat">第 ${i} 宮位星座</div><div class="qtext">${s.name} ${s.en[0].toUpperCase()+s.en.slice(1)}</div>
+      <div class="expl">掌管行星 <b>${s.ruler}</b>｜元素 <b>${s.el}</b>｜分類 <b>${s.cls}</b><br>
+      種姓 <b>${s.caste}</b>｜陰陽 <b>${s.yy}</b><br>行星入旺 <b>${exIn}</b><br>行星入弱 <b>${debIn}</b></div>`;
+    renderBigWheel([i]);
+  });
+}
+
+/* ================= 導覽 ================= */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  $('#v-'+b.dataset.v).classList.add('on');
+});
+renderChips();updBar();nextQ();buildExam();renderBigWheel();
+</script>
+</body>
+</html>
