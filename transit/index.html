@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KJ 的吠陀占星養成</title>
+<script>
+// apply theme before paint
+(function(){var t;try{t=localStorage.getItem('transitTheme')}catch(e){}
+if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+document.documentElement.dataset.theme=t;})();
+</script>
+<style>
+:root,[data-theme=light]{color-scheme:light;
+ --bg:#fbf6e9;--card:#fffdf6;--line:#e4dcc4;--ink:#2b2a26;--mute:#8a8370;--acc:#b5401f;--field:#ffffff;--press:#f1ead6;--chg:#fff4d6;--gridline:#cfc5a6;
+ --exb:#e3f2df;--exc:#2d6a26;--dbb:#fbe1dc;--dbc:#a3321c;--owb:#e6ecfa;--owc:#2b4a9a;--rxb:#f6e5f2;--rxc:#8a2a74;--hint:#fff4d6;--tagb:#efe7d2;--shade:rgba(0,0,0,.35);
+ --p0:#e07b00;--p1:#d34fc0;--p2:#d8221c;--p3:#1f8a1f;--p4:#d99000;--p5:#e2186f;--p6:#1d3fc4;--p7:#22307a;--p8:#7a7a7a;--p9:#6a4ca8;--p10:#2f7fa8;--p11:#7a4a2a;--pas:#c2261c;--par:#1d3fc4;--pup:#8a1c1c;}
+[data-theme=dark]{color-scheme:dark;
+ --bg:#15141a;--card:#1e1d24;--line:#34323c;--ink:#ece8dd;--mute:#9a968a;--acc:#e8714a;--field:#2a2932;--press:#33313c;--chg:#3b3320;--gridline:#4a4754;
+ --exb:#1f3a1c;--exc:#8fd98a;--dbb:#45211b;--dbc:#ff9a85;--owb:#1f2a47;--owc:#9bb5ff;--rxb:#3d2238;--rxc:#f29ade;--hint:#2e2a1c;--tagb:#2f2d36;--shade:rgba(0,0,0,.6);
+ --p0:#ffa64d;--p1:#f08ae0;--p2:#ff6b5e;--p3:#6bd96b;--p4:#ffd055;--p5:#ff73ab;--p6:#86a2ff;--p7:#a9b4ff;--p8:#bdbdbd;--p9:#bea6ff;--p10:#72c9f2;--p11:#dca981;--pas:#ff7a66;--par:#8fb0ff;--pup:#e0a080;}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:15px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 12px 0}
+.top{display:flex;align-items:flex-start;gap:8px}
+h1{font-size:17px;margin:0 0 2px;flex:1}
+.sub{font-size:12px;color:var(--mute)}
+.sub2{font-size:14px;font-weight:600;margin-bottom:1px}
+.icon{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.loc{display:inline-block;margin-top:4px;border:1px solid var(--line);border-radius:14px;padding:2px 10px;font-size:13px;background:var(--card);color:var(--ink);cursor:pointer}
+.tabs{display:flex;gap:4px;margin-top:6px}
+.tabs button{flex:1;border:0;background:none;padding:9px 0;font-size:14px;color:var(--mute);border-bottom:3px solid transparent;font-family:inherit}
+.tabs button.on{color:var(--ink);font-weight:600;border-color:var(--acc)}
+main{padding:12px;max-width:760px;margin:0 auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+label{font-size:13px;color:var(--mute)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--field);padding:6px 8px;border:1px solid var(--line);border-radius:6px;min-width:0}
+input[type=number]{width:110px}
+textarea{width:100%;min-height:80px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:16px;padding:4px 10px;font-size:13px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.chip.off{opacity:.35;text-decoration:line-through}
+.chip.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn{border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer;white-space:nowrap;
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.btn:active,.btn.held{background:var(--press)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.danger{color:var(--dbc)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--field);color:var(--mute);padding:8px 0;font:inherit;font-size:15px;cursor:pointer;min-width:0}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--acc);color:#fff;font-weight:600}
+.arrow{font-size:24px;line-height:1;padding:10px 0;flex:0 0 64px;font-weight:700}
+.stepper{display:flex;gap:8px;align-items:stretch;margin-top:8px}
+.stepper .seg{flex:1}
+.day{margin:14px 0 4px;font-weight:600;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.day small{color:var(--mute);font-weight:400}
+.ev{display:flex;gap:10px;padding:5px 2px;font-size:14px;align-items:baseline}
+.ev.link{cursor:pointer;border-radius:6px}
+.ev.link:active{background:var(--press)}
+.ev .t{color:var(--mute);font-variant-numeric:tabular-nums;width:42px;flex:none}
+.pl{font-weight:700}
+.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:8px;margin-left:4px;vertical-align:1px}
+.ex{background:var(--exb);color:var(--exc)}.db{background:var(--dbb);color:var(--dbc)}.ow{background:var(--owb);color:var(--owc)}
+.rx{background:var(--rxb);color:var(--rxc)}.dr{background:var(--exb);color:var(--exc)}
+.ut{background:var(--tagb);color:var(--ink);font-size:12px;padding:1px 8px;border-radius:10px;margin:0 4px 0 0;display:inline-block}
+.deg{color:var(--mute);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:5px 3px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;color:var(--mute);font-weight:500}
+tr.chg td{background:var(--chg)}
+td:nth-child(-n+3){white-space:nowrap}
+td:nth-child(4){font-size:13px}
+td.kar{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
+.R{color:var(--rxc);font-weight:700}
+.ptitle{font-weight:700;font-size:14px;color:var(--acc);text-align:center;margin-bottom:4px}
+table.nk td,table.nk th{padding:3px 4px;font-size:13px;white-space:nowrap}
+table.nk td.l{width:2.2em;font-weight:600}
+table.nk td:nth-child(4){font-size:13px}
+.pk{font-size:13px;margin-top:6px;line-height:1.6}
+.pk b{color:var(--par);margin-right:4px}
+details.yg{border-bottom:1px solid var(--line);padding:6px 2px}
+details.yg summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}
+details.yg summary::-webkit-details-marker{display:none}
+details.yg summary .zh{font-weight:700}
+details.yg summary .en{color:var(--mute);font-size:12px;margin-right:4px}
+.yb{font-size:11px;padding:0 7px;border-radius:9px;white-space:nowrap}
+.yb.yes{background:var(--exb);color:var(--exc)}.yb.near{background:var(--hint);color:var(--ink);border:1px solid var(--line)}.yb.no{color:var(--mute);border:1px solid var(--line)}
+.yb.ref{background:var(--owb);color:var(--owc)}.yb.t{background:var(--tagb);color:var(--ink)}
+.ybody{font-size:13px;margin:6px 0 4px 2px;line-height:1.6}
+.ybody h4{margin:8px 0 2px;font-size:12px;color:var(--mute);font-weight:600}
+.ybody ul{margin:0;padding-left:18px}
+.ycat{margin:12px 0 2px;font-size:12px;color:var(--acc);font-weight:700}.pk span{margin-right:10px;color:var(--par)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(64px,auto));border:1px solid var(--gridline)}
+.cell{border:1px solid var(--line);padding:3px 4px;position:relative;font-size:13px;line-height:1.3;padding-bottom:14px}
+.cell.asc{background:linear-gradient(to top right,transparent calc(50% - .5px),var(--pas) 50%,transparent calc(50% + .5px)) no-repeat top left/16px 16px}
+.cell .sn{position:absolute;right:4px;bottom:1px;font-size:10px;color:var(--mute)}
+.cell.asc .sn{color:var(--pas);font-weight:700}
+.center{grid-column:2/4;grid-row:2/4;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--mute);font-size:13px;text-align:center;line-height:1.5;padding:4px}
+.center b{color:var(--ink);font-size:15px}
+.center .nm{color:var(--acc);font-weight:700;font-size:13px}
+.cell{min-width:0}
+.cell span{margin-right:3px;font-weight:700;white-space:nowrap;display:inline-block}
+.cell sup{font-weight:400;font-size:9px}
+.cell .pr{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:2px;line-height:1.35;white-space:nowrap}
+.cell .pr b{font-weight:700;font-size:12.5px}
+.cell .pr i{font-style:normal;font-size:10.5px;letter-spacing:-.2px}
+.cell .pr i sup{font-size:7.5px;font-weight:700;margin-left:1px}
+.cell em.k{font-style:normal;font-size:9.5px;font-weight:700;color:var(--mute);margin-left:1px}
+@media(max-width:430px){main{padding:10px 8px}#vDaily .panel:has(#chart){padding:6px}.cell{padding:3px 3px 14px}}
+.hint{background:var(--hint);border-radius:8px;padding:6px 10px;margin-top:8px;font-size:13px;min-height:1.5em}
+.hint .h{color:var(--mute);font-size:12px}
+.note{font-size:12px;color:var(--mute);margin-top:6px}
+.empty{color:var(--mute);padding:20px;text-align:center}
+.hidden{display:none!important}
+.locpanel{margin:6px 0 4px}
+.locpanel .row{margin-top:6px}
+.banner{display:flex;gap:8px;align-items:center;background:var(--hint);border-radius:8px;padding:6px 10px;margin-bottom:12px;font-size:14px}
+.banner b{flex:1}
+.saved{padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.saved:active{background:var(--press)}
+.saved .t1{font-weight:700;font-size:15px}
+.saved .t2{font-size:12px;color:var(--mute)}
+.saved .t3{font-size:13px;margin-top:3px;white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.store{font-size:12px;color:var(--mute)}
+.modal{position:fixed;inset:0;background:var(--shade);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:14px 14px 0 0;padding:14px;max-height:92vh;overflow:auto}
+@media(min-width:600px){.modal{align-items:center}.sheet{border-radius:14px}}
+.sheet h2{font-size:16px;margin:0 0 8px}
+.field{margin-top:10px}
+.field>label{display:block;margin-bottom:3px}
+.field input[type=text]{width:100%}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div style="flex:1">
+      <a id="homeLink" href="../" class="hidden" style="font-size:13px;color:var(--mute);text-decoration:none">← 回練習</a>
+      <h1>KJ 的吠陀占星養成</h1>
+      <div class="sub2">行運星曆 1900–2050</div>
+      <div class="sub">恆星黃道 True Chitra（對齊 Jyoti Star）・Rahu/Ketu 平均交點</div>
+    </div>
+    <button class="icon" id="themeBtn"></button>
+  </div>
+  <button class="loc" id="locBtn"></button>
+  <div class="panel locpanel hidden" id="locPanel">
+    <div class="row"><label>國家</label><select id="cSel"></select><label id="ctLbl">城市</label><select id="ctSel"></select></div>
+    <div class="row">
+      <label>緯度</label><input type="number" id="mLat" step="0.0001">
+      <label>經度</label><input type="number" id="mLon" step="0.0001">
+    </div>
+    <div class="row hidden" id="offRow"><label>UTC 時差</label><input type="number" id="mOff" step="0.25" style="width:80px" placeholder="8"></div>
+    <div class="note" id="locNote">選城市會自動帶入經緯度，可以直接改成更精確的位置。北緯、東經為正，南緯、西經填負數。</div>
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="locOk">確定</button><button class="btn" id="locCancel">取消</button></div>
+  </div>
+  <div class="tabs"><button id="tEvents">事件時間表</button><button id="tDaily">推進看盤</button><button id="tYoga">Yoga</button><button id="tSaved">我的星盤</button></div>
+</header>
+<main>
+<section id="vEvents">
+  <div class="panel">
+    <div class="row">
+      <label>從</label><input type="date" id="from" min="1900-01-01" max="2050-12-31">
+      <label>到</label><input type="date" id="to" min="1900-01-01" max="2050-12-31">
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button class="btn" data-span="30">1 個月</button>
+      <button class="btn" data-span="90">3 個月</button>
+      <button class="btn" data-span="365">1 年</button>
+    </div>
+    <div class="chips" id="plChips"></div>
+    <div class="chips" id="tyChips"></div>
+    <div class="note">點任何一筆事件，會直接打開那一刻的盤。</div>
+  </div>
+  <div id="evList"></div>
+</section>
+
+<section id="vDaily" class="hidden">
+  <div class="banner hidden" id="savedBanner"><b id="savedName"></b><button class="btn" id="bannerEdit">編輯</button><button class="btn" id="bannerClose">✕</button></div>
+  <div class="panel">
+    <div class="row" style="justify-content:center">
+      <input type="date" id="dDate" min="1900-01-01" max="2050-12-31">
+      <input type="time" id="dTime" step="60">
+      <button class="btn" id="nowBtn">現在</button>
+    </div>
+    <div class="stepper">
+      <button class="btn arrow" id="back" aria-label="往前">◀</button>
+      <div class="seg" id="unitSeg"><button data-u="mo">月</button><button data-u="d">日</button><button data-u="h">時</button><button data-u="mi">分</button></div>
+      <button class="btn arrow" id="fwd" aria-label="往後">▶</button>
+    </div>
+    <div class="hint" id="hint"><span class="h">按住箭頭可以連續推進。推的時候跨過的事件會列在這裡。</span></div>
+  </div>
+  <div class="panel">
+    <div class="grid" id="chart"></div>
+    <div class="row" style="margin-top:8px;justify-content:space-between">
+      <div class="chips" id="showChips" style="margin-top:0"></div>
+      <button class="btn pri" id="saveBtn">＋ 儲存這張盤</button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="row"><label>跳到</label><select id="jumpSel" style="flex:1"></select></div>
+    <div class="row" style="margin-top:8px;flex-wrap:nowrap">
+      <button class="btn" id="jPrev" style="flex:1">⏮ 上一個</button>
+      <button class="btn" id="jNext" style="flex:1">下一個 ⏭</button>
+    </div>
+    <div class="note">「依篩選」會照事件時間表裡勾選的行星和事件種類來跳。</div>
+  </div>
+  <div class="panel">
+    <table><thead id="dHead"></thead><tbody id="dTable"></tbody></table>
+    <div class="note">黃色底＝跟 24 小時前比，換了星座或星宿。<span class="R">R</span>＝逆行。Karaka 用 8 曜制（含 Rahu）。度數捨去到角分（同 Jyoti Star）；歲差（True Chitra）和台灣城市座標都已對齊 Jyoti Star。mn 依星期幾的 ghati 數（Kalaprakasika），gl 取土星時段結束點。AL / UL 的度數沿用上升點度數（與 Jyoti Star 相同）。</div>
+  </div>
+  <div class="panel">
+    <div class="ptitle">Planet Nakshatras &amp; Pushkar Nav* / Deg+</div>
+    <table class="nk"><thead><tr><th>Pla</th><th>Nakshatra</th><th>No</th><th colspan="4">Lords</th></tr></thead><tbody id="nkTable"></tbody></table>
+    <div class="pk" id="nkAlso"></div>
+  </div>
+  <div class="panel"><div style="font-weight:600;font-size:14px">當天事件</div><div id="dEvents"></div></div>
+</section>
+
+
+<section id="vYoga" class="hidden">
+  <div class="panel">
+    <div class="grid" id="yChart"></div>
+    <div class="note">盤面跟「推進看盤」同步。要換時間或地點，到推進看盤調整，或從「我的星盤」打開一張盤。</div>
+  </div>
+  <div class="panel">
+    <div class="row"><label>起點</label><div class="chips" id="yRefs" style="margin-top:0"></div></div>
+    <div class="row" style="margin-top:8px"><label>性別</label><select id="yGender"><option value="">未填（男女都檢查）</option><option value="m">男</option><option value="f">女</option></select>
+      <span class="note" id="yGenderNote" style="margin:0"></span></div>
+    <div class="row" style="margin-top:8px"><input type="search" id="yQuery" placeholder="搜尋 yoga 名稱" style="flex:1"></div>
+  </div>
+  <div class="panel"><div class="ptitle" id="yHitTitle">這張盤成立的 Yoga</div><div id="yHit"></div></div>
+  <div class="panel"><div class="ptitle" id="yNearTitle">接近成立（只差一個條件）</div><div id="yNear"></div></div>
+  <div class="panel"><div class="ptitle">全部 Yoga 對照表</div><div id="yAll"></div></div>
+</section>
+<section id="vSaved" class="hidden">
+  <div class="panel">
+    <div class="row">
+      <input type="search" id="sQuery" placeholder="搜尋名稱或備註" style="flex:1">
+      <button class="btn pri" id="sNew">＋ 新增</button>
+    </div>
+    <div class="chips" id="sTags"></div>
+    <div class="row" style="margin-top:8px;justify-content:space-between">
+      <span class="store" id="storeStatus">連線中…</span>
+      <span class="row"><button class="btn" id="sExport">匯出</button><button class="btn" id="sImport">匯入</button></span>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+  </div>
+  <div class="panel" id="sList"><div class="empty">載入中…</div></div>
+</section>
+</main>
+
+<div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script src="yoga.js"></script>
+<script>
+// ================= constants =================
+const PL=[{k:'Su',n:'太陽'},{k:'Mo',n:'月亮'},{k:'Ma',n:'火星'},{k:'Me',n:'水星'},{k:'Ju',n:'木星'},{k:'Ve',n:'金星'},
+ {k:'Sa',n:'土星'},{k:'Ra',n:'羅睺'},{k:'Ke',n:'計都'},{k:'Ur',n:'天王'},{k:'Ne',n:'海王'},{k:'Pl',n:'冥王'}];
+const SG=[['Ari','牡羊'],['Tau','金牛'],['Gem','雙子'],['Can','巨蟹'],['Leo','獅子'],['Vir','處女'],
+ ['Lib','天秤'],['Sco','天蠍'],['Sag','射手'],['Cap','摩羯'],['Aqu','水瓶'],['Pis','雙魚']];
+const NK=[['Ashwini','婁','Ke'],['Bharani','胃','Ve'],['Krittika','昴','Su'],['Rohini','畢','Mo'],['Mrigashira','觜','Ma'],
+ ['Ardra','參','Ra'],['Punarvasu','井','Ju'],['Pushya','鬼','Sa'],['Ashlesha','柳','Me'],['Magha','星','Ke'],
+ ['P.Phalguni','張','Ve'],['U.Phalguni','翼','Su'],['Hasta','軫','Mo'],['Chitra','角','Ma'],['Swati','亢','Ra'],
+ ['Vishakha','氐','Ju'],['Anuradha','房','Sa'],['Jyeshtha','心','Me'],['Mula','尾','Ke'],['P.Ashadha','箕','Ve'],
+ ['U.Ashadha','斗','Su'],['Shravana','女','Mo'],['Dhanishta','虛','Ma'],['Shatabhisha','危','Ra'],
+ ['P.Bhadrapada','室','Ju'],['U.Bhadrapada','壁','Sa'],['Revati','奎','Me']];
+const DIG={0:[0,6,[4]],1:[1,7,[3]],2:[9,3,[0,7]],3:[5,11,[2,5]],4:[3,9,[8,11]],5:[11,5,[1,6]],6:[6,0,[9,10]]};
+// sign lords (planet index); Scorpio & Aquarius have co-lords
+const LORD=[[2],[5],[3],[1],[0],[3],[5],[2,8],[4],[6],[6,7],[4]];
+const KAR=['AK','AmK','BK','MK','PiK','PuK','GK','DK'];
+// [exaltation sign, debilitation sign] used to weigh co-lords of Scorpio (Ma/Ke) and Aquarius (Sa/Ra)
+const EXDB={2:[9,3],6:[6,0],7:[1,7],8:[7,1]};
+// ---- Nakshatra panel (Jyoti Star style) ----
+const NK_J=['Ashwini','Bharani','Krittika','Rohini','Mrigashirsha','Ardra','Punarvasu','Pushyami','Aslesha','Magha','PurvaPhalguni','UttarPhalguni','Hasta','Chitra','Swati','Vishaka','Anuradha','Jyestha','Mula','PurvAshada','UttarAshada','Sravana','Dhanistha','Satabhisha','PurvaBhadra','UttaraBhadra','Revati'];
+const VIM=[8,5,0,1,2,7,4,6,3],VIMY=[7,20,6,10,7,18,16,19,17];   // Ke Ve Su Mo Ma Ra Ju Sa Me (planet idx), years
+const ABJ=['Su','Mo','Ma','Me','Jp','Ve','Sa','Ra','Ke'];
+// four levels of Vimshottari lords (star, sub, sub-sub, sub-sub-sub) for a longitude in arc-minutes
+function vimLords(arcmin){const nk=800,n=Math.floor(arcmin/nk)%27;let idx=n%9,f=(arcmin-Math.floor(arcmin/nk)*nk)/nk;const out=[VIM[idx]];
+  for(let lv=1;lv<4;lv++){let acc=0,j=idx;for(let c=0;c<9;c++){const len=VIMY[j]/120;if(f<acc+len||c===8){out.push(VIM[j]);f=(f-acc)/len;idx=j;break}acc+=len;j=(j+1)%9}}
+  return out}
+const PNAV={0:[6,8],1:[2,4],2:[5,7],3:[0,2]},PBHAGA=[21,14,18,8,19,9,24,11,23,14,19,9];
+function pushkarMarks(arcmin){const s=Math.floor(arcmin/1800)%12,d=(arcmin%1800)/60,nav=Math.floor(d/(10/3));
+  return{nav:PNAV[s%4].includes(nav),bhaga:d>=PBHAGA[s]-1&&d<PBHAGA[s]}}
+const TY=['換星座','換星宿','轉逆行','轉順行'];
+const NODE=i=>i===7||i===8;
+const OUTER=i=>i>=9;
+const EPOCH=Date.UTC(1980,0,1);
+const JD_EPOCH=2444239.5;
+const MINY=1900,MAXY=2050;
+const SAMPLE0=240;
+const DAY0=Math.round((Date.UTC(1899,11,29,4)-Date.UTC(1980,0,1,4))/864e5);   // first daily sample (negative: before the 1980 epoch)
+const DAYN=Math.round((Date.UTC(2051,0,2,4)-Date.UTC(1980,0,1,4))/864e5);  // last daily sample
+const WD='日一二三四五六';
+const DEFAULT_TAGS=['人物','事件'];
+// Jyoti Star's Lahiri minus Swiss Ephemeris Lahiri, in degrees, linear in time (calibrated on 1990-09-11 and 2026-11-21; same correction baked into data/)
+// Ayanamsa = Swiss Ephemeris TRUE_CITRA exactly (KJ's Jyoti Star setup). Jyoti truncates degrees to the arc-minute.
+// Smooth part as a cubic in T; the annual wobble (≤0.35') is tabulated per day in data/ (13th column, 0.01').
+const AY_POLY=[-0.00036507693899485993,1.7326671908679126e-05,1.3957137093439134,23.841376496160805],AY_JS=0;
+const PLACES=[
+ ['台灣',[['台北（Jyoti 內建）',25+10/60,121+53/60,'Asia/Taipei'],['台北（NowTaipei）',25+3/60,121+30/60,'Asia/Taipei'],['新北',25.0120,121.4650,'Asia/Taipei'],['基隆',25.1276,121.7392,'Asia/Taipei'],['桃園',24.9937,121.3010,'Asia/Taipei'],['新竹',24.8138,120.9675,'Asia/Taipei'],['竹東',24+44/60,121+5/60,'Asia/Taipei'],['台中',24+9/60,120+41/60,'Asia/Taipei'],['彰化',24.0809,120.5385,'Asia/Taipei'],['嘉義',23.4801,120.4491,'Asia/Taipei'],['台南',22+59/60,120+12/60,'Asia/Taipei'],['高雄',22.6273,120.3014,'Asia/Taipei'],['屏東',22+40/60,120+29/60,'Asia/Taipei'],['宜蘭',24.7570,121.7530,'Asia/Taipei'],['花蓮',23.9872,121.6015,'Asia/Taipei'],['台東',22.7583,121.1444,'Asia/Taipei']]],
+ ['日本',[['東京',35.6762,139.6503,'Asia/Tokyo'],['大阪',34.6937,135.5023,'Asia/Tokyo'],['京都',35.0116,135.7681,'Asia/Tokyo'],['名古屋',35.1815,136.9066,'Asia/Tokyo'],['福岡',33.5904,130.4017,'Asia/Tokyo'],['札幌',43.0618,141.3545,'Asia/Tokyo'],['那霸（沖繩）',26.2124,127.6809,'Asia/Tokyo']]],
+ ['中國',[['上海',31.2304,121.4737,'Asia/Shanghai'],['北京',39.9042,116.4074,'Asia/Shanghai'],['廣州',23.1291,113.2644,'Asia/Shanghai'],['深圳',22.5431,114.0579,'Asia/Shanghai'],['廈門',24.4798,118.0894,'Asia/Shanghai'],['成都',30.5728,104.0668,'Asia/Shanghai']]],
+ ['香港・澳門',[['香港',22.3193,114.1694,'Asia/Hong_Kong'],['澳門',22.1987,113.5439,'Asia/Macau']]],
+ ['韓國',[['首爾',37.5665,126.9780,'Asia/Seoul'],['釜山',35.1796,129.0756,'Asia/Seoul']]],
+ ['東南亞',[['新加坡',1.3521,103.8198,'Asia/Singapore'],['吉隆坡',3.1390,101.6869,'Asia/Kuala_Lumpur'],['曼谷',13.7563,100.5018,'Asia/Bangkok'],['胡志明市',10.8231,106.6297,'Asia/Ho_Chi_Minh'],['河內',21.0278,105.8342,'Asia/Ho_Chi_Minh'],['馬尼拉',14.5995,120.9842,'Asia/Manila'],['雅加達',-6.2088,106.8456,'Asia/Jakarta']]],
+ ['印度',[['新德里',28.6139,77.2090,'Asia/Kolkata'],['孟買',19.0760,72.8777,'Asia/Kolkata'],['班加羅爾',12.9716,77.5946,'Asia/Kolkata'],['清奈',13.0827,80.2707,'Asia/Kolkata']]],
+ ['美國',[['紐約',40.7128,-74.0060,'America/New_York'],['芝加哥',41.8781,-87.6298,'America/Chicago'],['洛杉磯',34.0522,-118.2437,'America/Los_Angeles'],['舊金山',37.7749,-122.4194,'America/Los_Angeles'],['西雅圖',47.6062,-122.3321,'America/Los_Angeles'],['檀香山',21.3069,-157.8583,'Pacific/Honolulu']]],
+ ['加拿大',[['溫哥華',49.2827,-123.1207,'America/Vancouver'],['多倫多',43.6532,-79.3832,'America/Toronto']]],
+ ['英國',[['倫敦',51.5074,-0.1278,'Europe/London']]],
+ ['澳洲',[['雪梨',-33.8688,151.2093,'Australia/Sydney'],['墨爾本',-37.8136,144.9631,'Australia/Melbourne']]],
+ ['自訂經緯度',[]]];
+
+// ================= state =================
+let st={pl:PL.map(()=>true),ty:[true,true,true,true],tab:'events',unit:'d',jump:'filter',
+  show:{outer:true,kar:true,aru:true,upa:true},stag:'',
+  loc:{c:0,ct:1,name:'台北（NowTaipei）',lat:25.05,lon:121.5,tz:'Asia/Taipei',off:null}};
+try{const s=JSON.parse(localStorage.getItem('transitState')||'{}');Object.assign(st,s);
+  if(s.loc)st.loc=Object.assign({},s.loc);
+  if(st.loc.name==='台北'&&Math.abs(st.loc.lon-121.5654)<1e-6){st.loc.lat=25.05;st.loc.lon=121.5}   /* migrate to Jyoti Star's Taipei */
+  if(st.loc.name==='台北'&&Math.abs(st.loc.lon-121.5)<1e-6)st.loc.name='台北（NowTaipei）';
+  st.show=Object.assign({outer:true,kar:true,aru:true,upa:true},s.show||{})}catch(e){}
+function save(){try{localStorage.setItem('transitState',JSON.stringify(st))}catch(e){}}
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const pc=i=>`var(--p${i})`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ================= theme =================
+function paintThemeBtn(){$('themeBtn').textContent=document.documentElement.dataset.theme==='dark'?'☀︎ 一般':'☾ 深色'}
+$('themeBtn').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=t;try{localStorage.setItem('transitTheme',t)}catch(e){};paintThemeBtn()};
+paintThemeBtn();
+
+// ================= time zones =================
+const fmtCache={};
+function offMinFor(loc,utcMs){
+  if(loc.off!=null)return loc.off;
+  const tz=loc.tz;
+  const f=fmtCache[tz]||(fmtCache[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}));
+  const t=Math.floor(utcMs/1000)*1000,o={};
+  for(const p of f.formatToParts(new Date(t)))o[p.type]=p.value;
+  const wall=Date.UTC(+o.year,+o.month-1,+o.day,(+o.hour)%24,+o.minute,+o.second);
+  return Math.round((wall-t)/60000);
+}
+const offMin=u=>offMinFor(st.loc,u);
+function partsFor(loc,m){const u=EPOCH+m*60000,off=offMinFor(loc,u),d=new Date(u+off*60000);
+  return{y:d.getUTCFullYear(),mo:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),mi:d.getUTCMinutes(),wd:d.getUTCDay(),off}}
+const toLocalParts=m=>partsFor(st.loc,m);
+function wallToMFor(loc,y,mo,d,h,mi){const wall=(Date.UTC(y,mo-1,d,h,mi)-EPOCH)/60000;
+  const g=wall-offMinFor(loc,EPOCH+wall*60000);return wall-offMinFor(loc,EPOCH+g*60000)}
+const wallToM=(y,mo,d,h,mi)=>wallToMFor(st.loc,y,mo,d,h,mi);
+function fromLocal(ds,ts='00:00'){const[y,mo,d]=ds.split('-').map(Number);const[h,mi]=(ts||'00:00').split(':').map(Number);return wallToM(y,mo,d,h,mi)}
+const dstr=p=>`${p.y}-${pad(p.mo)}-${pad(p.d)}`;
+const nowM=()=>(Date.now()-EPOCH)/60000;
+const offStr=o=>{const s=o<0?'−':'+',a=Math.abs(o);return `UTC${s}${Math.floor(a/60)}${a%60?':'+pad(a%60):''}`};
+function addDays(s,n){const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function clampDate(s){return s<'1900-01-01'?'1900-01-01':s>'2050-12-31'?'2050-12-31':s}
+const M_MIN=(Date.UTC(1899,11,31,12)-EPOCH)/60000,M_MAX=(Date.UTC(2051,0,1,12)-EPOCH)/60000;
+const clampM=m=>Math.max(M_MIN,Math.min(M_MAX,m));
+
+// ================= ephemeris data =================
+const cache={};
+const loaded={};
+function load(dec){dec=Math.max(MINY,Math.min(MAXY,dec));
+  if(!cache[dec])cache[dec]=fetch('data/'+dec+'.json').then(r=>{if(!r.ok)throw new Error('load '+dec);return r.json()}).then(d=>(loaded[dec]=d));
+  return cache[dec]}
+// True Chitra wobble (0.01' units) at minute m, linear between daily samples; 0 if that decade isn't loaded yet
+function rowSync(g){g=Math.max(DAY0,Math.min(DAYN,g));const dec=Math.max(MINY,Math.min(MAXY,decOf(utcYear(SAMPLE0+g*1440))));const d=loaded[dec];
+  if(!d){load(dec);return null}return d.pos[g-(d.start-SAMPLE0)/1440]}
+function ayWobble(m){const k=(m-SAMPLE0)/1440,g=Math.floor(k),x=k-g,a=rowSync(g),b=rowSync(g+1);
+  if(!a||!b)return 0;return a[12]+(b[12]-a[12])*x}
+const decOf=y=>Math.floor(y/10)*10;
+const utcYear=m=>new Date(EPOCH+m*60000).getUTCFullYear();
+async function getRow(g){g=Math.max(DAY0,Math.min(DAYN,g));
+  const data=await load(decOf(utcYear(SAMPLE0+g*1440)));return data.pos[g-(data.start-SAMPLE0)/1440]}
+const unpack=v=>v<0?-v-1:v;
+// cubic (4-point Lagrange) interpolation through daily samples -> {lon (arcmin), R}. Max error vs Swiss Ephemeris: Moon 0.09', others ≤0.05'.
+async function posAt(m){
+  const k=(m-SAMPLE0)/1440;let c=Math.floor(k);c=Math.max(DAY0+1,Math.min(DAYN-2,c));const x=k-c;
+  const rows=await Promise.all([getRow(c-1),getRow(c),getRow(c+1),getRow(c+2)]);
+  const xs=[-1,0,1,2],w=xs.map((xi,i)=>xs.reduce((L,xj,j)=>j===i?L:L*(x-xj)/(xi-xj),1));
+  const dw=xs.map((xi,i)=>{let s=0;for(let a=0;a<4;a++){if(a===i)continue;let p=1/(xi-xs[a]);for(let b=0;b<4;b++){if(b===i||b===a)continue;p*=(x-xs[b])/(xi-xs[b])}s+=p}return s});
+  return rows[1].slice(0,12).map((vb,j)=>{const b=unpack(vb);let lon=0,sp=0;
+    for(let i=0;i<4;i++){let d=unpack(rows[i][j])-b;if(d>1080000)d-=2160000;if(d<-1080000)d+=2160000;lon+=w[i]*d;sp+=dw[i]*d}
+    lon=(b+lon)/100;   /* data in 0.01 arc-minute */return{lon:((lon%21600)+21600)%21600,R:NODE(j)?true:sp<0}});
+}
+async function eventsBetween(a,b){const out=[];if(b<a)[a,b]=[b,a];
+  for(let d=decOf(utcYear(a));d<=decOf(utcYear(b))&&d<=MAXY;d+=10){const data=await load(d);for(const e of data.ev)if(e[0]>=a&&e[0]<b)out.push(e)}
+  return out}
+
+// ================= ascendant / karaka / arudha =================
+// Ascendant: GAST with nutation (4-term), true obliquity, Lahiri mean ayanamsa + nutation − Jyoti Star offset.
+// Verified vs Swiss Ephemeris sidereal houses, 1900–2050, |lat|≤60: max error 0.04'.
+function ascAt(m,loc=st.loc){
+  const jd=JD_EPOCH+m/1440,T=(jd-2451545)/36525,r=Math.PI/180;
+  const om=(125.04452-1934.136261*T)*r,Ls=(280.4665+36000.7698*T)*r,Lm=(218.3165+481267.8813*T)*r;
+  const dpsi=(-17.20*Math.sin(om)-1.32*Math.sin(2*Ls)-0.23*Math.sin(2*Lm)+0.21*Math.sin(2*om))/3600;
+  const deps=(9.20*Math.cos(om)+0.57*Math.cos(2*Ls)+0.10*Math.cos(2*Lm)-0.09*Math.cos(2*om))/3600;
+  const e=(23.439291-0.0130042*T-1.64e-7*T*T+5.04e-7*T*T*T+deps)*r;
+  const gmst=280.46061837+360.98564736629*(jd-2451545)+0.000387933*T*T-T*T*T/38710000;
+  const L=((gmst+dpsi*Math.cos(e)+loc.lon)%360)*r,f=loc.lat*r;
+  const a=Math.atan2(Math.cos(L),-(Math.sin(L)*Math.cos(e)+Math.tan(f)*Math.sin(e)))/r;
+  const ay=((AY_POLY[0]*T+AY_POLY[1])*T+AY_POLY[2])*T+AY_POLY[3]+ayWobble(m)/6000+dpsi+AY_JS;
+  return(((a-ay)%360+360)%360)*60;
+}
+const signOf=lon=>Math.floor(lon/1800);
+// degree used by Jaimini for ranking: nodes counted backwards
+const jDeg=(i,lon)=>NODE(i)?1800-(lon%1800):lon%1800;
+function karakas(pos){const order=[0,1,2,3,4,5,6,7].sort((a,b)=>jDeg(b,pos[b].lon)-jDeg(a,pos[a].lon));
+  const k={};order.forEach((p,n)=>k[p]=KAR[n]);return k}
+// choose lord of a sign (co-lord rules for Sco/Aqu, Jaimini/PVR style)
+function lordOf(s,pos){const L=LORD[s];if(L.length===1)return L[0];
+  const[a,b]=L,sa=signOf(pos[a].lon),sb=signOf(pos[b].lon);
+  if(sa===s&&sb!==s)return b; if(sb===s&&sa!==s)return a;
+  const cnt=p=>pos.slice(0,9).filter((q,i)=>i!==p&&signOf(q.lon)===signOf(pos[p].lon)).length;
+  if(cnt(a)!==cnt(b))return cnt(a)>cnt(b)?a:b;
+  const dg=p=>{const s=signOf(pos[p].lon),e=EXDB[p];return !e?0:s===e[0]?1:s===e[1]?-1:0};
+  if(dg(a)!==dg(b))return dg(a)>dg(b)?a:b;
+  return (pos[a].lon%1800)>=(pos[b].lon%1800)?a:b}
+// ---- sunrise / sunset & Mandi / Gulika (matches Jyoti Star defaults) ----
+// Sun apparent RA/Dec (Meeus low precision); rise/set solved on hour angle. Verified vs Swiss Ephemeris: <4 s.
+function sunRaDec(jd){const r=Math.PI/180,T=(jd-2451545)/36525;
+  const L0=280.46646+36000.76983*T+0.0003032*T*T,M=(357.52911+35999.05029*T-0.0001537*T*T)*r;
+  const C=(1.914602-0.004817*T-0.000014*T*T)*Math.sin(M)+(0.019993-0.000101*T)*Math.sin(2*M)+0.000289*Math.sin(3*M);
+  const om=(125.04-1934.136*T)*r,lam=(L0+C-0.00569-0.00478*Math.sin(om))*r,eps=(23.439291-0.0130042*T+0.00256*Math.cos(om))*r;
+  return{ra:Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam))/r,dec:Math.asin(Math.sin(eps)*Math.sin(lam))/r,
+    gmst:280.46061837+360.98564736629*(jd-2451545)+0.000387933*T*T}}
+function sunEvent(jd,loc,h0,rise){const r=Math.PI/180;let t=jd;
+  for(let k=0;k<8;k++){const s=sunRaDec(t),H=((s.gmst+loc.lon-s.ra+540)%360)-180;
+    const c=(Math.sin(h0*r)-Math.sin(loc.lat*r)*Math.sin(s.dec*r))/(Math.cos(loc.lat*r)*Math.cos(s.dec*r));
+    if(Math.abs(c)>1)return null;const H0=Math.acos(c)/r,want=rise?-H0:H0;t+=(((want-H+540)%360)-180)/360.98564736629}
+  return t}
+// Vedic day/night span containing m: {a,b (JD), wd (weekday of the sunrise, 0=Sun), night}
+const SUN_H0=-0.69,SUN_DT=-35/86400;   // Sun-centre altitude at rise/set and a time shift, fitted to Jyoti Star mn/gl on 7 charts (max err ~10')
+function vedicSpan(m,loc){
+  const p=partsFor(loc,m),noon=JD_EPOCH+wallToMFor(loc,p.y,p.mo,p.d,12,0)/1440,jd=JD_EPOCH+m/1440;
+  const ev=(t,r)=>{const x=sunEvent(t,loc,SUN_H0,r);return x==null?null:x+SUN_DT};
+  const rise=ev(noon-0.25,true),set=ev(noon+0.25,false);if(rise==null||set==null)return null;
+  if(jd<rise){const a=ev(noon-0.75,false),r0=ev(noon-1.25,true);return a==null?null:{a,b:rise,wd:(p.wd+6)%7,night:true,rise:r0}}
+  if(jd>=set){const b=ev(noon+0.75,true);return b==null?null:{a:set,b,wd:p.wd,night:true,rise}}
+  return{a:rise,b:set,wd:p.wd,night:false,rise}}
+// Mandi rises at fixed ghatis (of 30) by weekday (Kalaprakasika); Gulika at the end of Saturn's 1/8 portion.
+const MANDI_DAY=[26,22,18,14,10,6,2],MANDI_NIGHT=[10,6,2,26,22,18,14];
+function upagrahas(m,loc=st.loc){const v=vedicSpan(m,loc);if(!v)return{mn:null,gl:null};
+  const L=v.b-v.a,g=(v.night?MANDI_NIGHT:MANDI_DAY)[v.wd],first=v.night?(v.wd+4)%7:v.wd,k=(6-first+7)%7;
+  const tm=(v.a+g/30*L-JD_EPOCH)*1440,tg=(v.a+(k+1)*L/8-JD_EPOCH)*1440;
+  return{mn:ascAt(tm,loc),gl:ascAt(tg,loc)}}
+function arudha(h,pos){const ls=signOf(pos[lordOf(h,pos)].lon),n=(ls-h+12)%12;let A=(ls+n)%12;
+  if(A===h||A===(h+6)%12)A=(A+9)%12;return A}
+
+// ================= formatting =================
+// truncated to the arc-minute, like Jyoti Star
+function fmtDeg(arcmin){const a=Math.floor(((arcmin%1800)+1800)%1800+1e-9);return `${Math.floor(a/60)}°${pad(a%60)}'`}
+const plSpan=i=>`<span class="pl" style="color:${pc(i)}">${PL[i].n}</span>`;
+function digTag(i,s){const d=DIG[i];if(!d)return'';if(d[0]===s)return'<span class="tag ex">入旺</span>';if(d[1]===s)return'<span class="tag db">落陷</span>';if(d[2].includes(s))return'<span class="tag ow">入廟</span>';return''}
+const sgName=s=>`${SG[s][1]}座 <span class="deg">${SG[s][0]}</span>`;
+const nkName=n=>`${NK[n][0]} ${NK[n][1]}宿 <span class="deg">主星 ${PL.find(p=>p.k===NK[n][2]).n}</span>`;
+function evText(e){const[,i,t,v,lon]=e;
+  if(t===0)return `${plSpan(i)} 進入 ${sgName(v)}${digTag(i,v)}`;
+  if(t===1)return `${plSpan(i)} 進入 ${nkName(v)}`;
+  const s=Math.floor(lon/1800);
+  return `${plSpan(i)} <span class="tag ${t===2?'rx':'dr'}">${t===2?'停滯轉逆行':'停滯轉順行'}</span> <span class="deg">${SG[s][1]} ${fmtDeg(lon)}</span>`}
+const passes=e=>st.pl[e[1]]&&st.ty[e[2]];
+const tstr=p=>`${pad(p.h)}:${pad(p.mi)}`;
+
+// ================= location UI =================
+function locLabel(){const p=toLocalParts(curM);$('locBtn').textContent=`📍 ${st.loc.name}・${offStr(p.off)} ▾`}
+function fillCities(ci,sel,fillCoords){
+  const list=PLACES[ci][1];
+  $('ctSel').innerHTML=list.map((c,i)=>`<option value="${i}">${esc(c[0])}</option>`).join('');
+  $('ctSel').classList.toggle('hidden',!list.length);$('ctLbl').classList.toggle('hidden',!list.length);
+  $('offRow').classList.toggle('hidden',!!list.length);
+  if(list.length){$('ctSel').value=sel||0;if(fillCoords){const c=list[sel||0];$('mLat').value=+c[1].toFixed(4);$('mLon').value=+c[2].toFixed(4)}}
+}
+$('cSel').innerHTML=PLACES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');
+$('cSel').onchange=()=>fillCities(+$('cSel').value,0,true);
+$('ctSel').onchange=()=>{const c=PLACES[+$('cSel').value][1][+$('ctSel').value];$('mLat').value=+c[1].toFixed(4);$('mLon').value=+c[2].toFixed(4)};
+function openLoc(){$('locPanel').classList.remove('hidden');$('cSel').value=st.loc.c;
+  const byName=PLACES[st.loc.c][1].findIndex(x=>x[0]===st.loc.name.replace('（自訂）',''));fillCities(st.loc.c,byName>=0?byName:st.loc.ct,false);
+  $('mLat').value=st.loc.lat;$('mLon').value=st.loc.lon;$('mOff').value=st.loc.off!=null?st.loc.off/60:'';
+  $('locNote').textContent='選城市會自動帶入經緯度，可以直接改成更精確的位置。北緯、東經為正，南緯、西經填負數。'}
+$('locBtn').onclick=()=>{$('locPanel').classList.contains('hidden')?openLoc():$('locPanel').classList.add('hidden')};
+$('locCancel').onclick=()=>$('locPanel').classList.add('hidden');
+$('locOk').onclick=()=>{
+  const ci=+$('cSel').value,list=PLACES[ci][1];
+  const la=parseFloat($('mLat').value),lo=parseFloat($('mLon').value);
+  if(!(Math.abs(la)<=66&&Math.abs(lo)<=180)){$('locNote').textContent='請填正確的數字：緯度 −66～66、經度 −180～180。';return}
+  if(list.length){const ct=+$('ctSel').value,c=list[ct];
+    const custom=Math.abs(la-c[1])>1e-4||Math.abs(lo-c[2])>1e-4;
+    st.loc={c:ci,ct,name:custom?`${c[0]}（自訂）`:c[0],lat:la,lon:lo,tz:c[3],off:null}}
+  else{const of=parseFloat($('mOff').value);
+    if(!(Math.abs(of)<=14)){$('locNote').textContent='請填 UTC 時差，−14～14，例如台灣填 8。';return}
+    st.loc={c:ci,ct:0,name:`${la.toFixed(2)}, ${lo.toFixed(2)}`,lat:la,lon:lo,tz:null,off:Math.round(of*60)}}
+  save();$('locPanel').classList.add('hidden');afterLocChange();
+};
+function afterLocChange(){locLabel();syncInputs();renderEvents();renderDaily();renderYoga()}
+
+// ================= events tab =================
+function chips(){
+  $('plChips').innerHTML=PL.map((p,i)=>`<span class="chip ${st.pl[i]?'':'off'}" data-p="${i}" style="color:${pc(i)}">${p.n}</span>`).join('')+
+    `<span class="chip" data-p="all">全選</span><span class="chip" data-p="none">全不選</span>`;
+  $('tyChips').innerHTML=TY.map((t,i)=>`<span class="chip ${st.ty[i]?'':'off'}" data-t="${i}">${t}</span>`).join('')}
+$('plChips').onclick=e=>{const p=e.target.dataset.p;if(p===undefined)return;
+  if(p==='all')st.pl=st.pl.map(()=>true);else if(p==='none')st.pl=st.pl.map(()=>false);else st.pl[p]=!st.pl[p];save();chips();renderEvents()};
+$('tyChips').onclick=e=>{const t=e.target.dataset.t;if(t===undefined)return;st.ty[t]=!st.ty[t];save();chips();renderEvents()};
+document.querySelectorAll('[data-span]').forEach(b=>b.onclick=()=>{$('to').value=clampDate(addDays($('from').value,+b.dataset.span));renderEvents()});
+$('from').onchange=$('to').onchange=renderEvents;
+let evToken=0;
+async function renderEvents(){if(st.tab!=='events')return;const tok=++evToken;
+  let f=$('from').value,t=$('to').value;if(!f||!t)return;if(t<f)[f,t]=[t,f];
+  $('evList').innerHTML='<div class="empty">載入中…</div>';
+  const evs=(await eventsBetween(fromLocal(f),fromLocal(addDays(t,1)))).filter(passes);
+  if(tok!==evToken)return;
+  if(!evs.length){$('evList').innerHTML='<div class="empty">這段期間沒有符合篩選的事件</div>';return}
+  const LIM=2000;let html='',last='';
+  for(const e of evs.slice(0,LIM)){const p=toLocalParts(e[0]),ds=dstr(p);
+    if(ds!==last){html+=`<div class="day">${p.y}/${p.mo}/${p.d} <small>週${WD[p.wd]}</small></div>`;last=ds}
+    html+=`<div class="ev link" data-m="${e[0]}"><span class="t">${tstr(p)}</span><span>${evText(e)}</span></div>`}
+  if(evs.length>LIM)html+=`<div class="empty">共 ${evs.length} 筆，只顯示前 ${LIM} 筆。縮短日期範圍，或把月亮關掉。</div>`;
+  $('evList').innerHTML=html}
+$('evList').onclick=e=>{const el=e.target.closest('[data-m]');if(!el)return;
+  curM=clampM(+el.dataset.m+1);hintFixed=`<span class="h">從事件列表跳來：</span>${el.children[1].innerHTML}`;setViewing(null);syncInputs();tab('daily')};
+
+// ================= chart tab =================
+let curM=clampM(nowM()),hintFixed=null,anchorM=null,viewing=null;   // viewing = saved chart being shown
+function syncInputs(){const p=toLocalParts(curM);$('dDate').value=dstr(p);$('dTime').value=tstr(p);locLabel()}
+function stepOnce(dir){
+  const u=st.unit;
+  if(u==='mi')curM+=dir;
+  else if(u==='h')curM+=60*dir;
+  else{const p=toLocalParts(curM);
+    if(u==='d'){const d=new Date(Date.UTC(p.y,p.mo-1,p.d+dir));curM=wallToM(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate(),p.h,p.mi)}
+    else{let y=p.y,mo=p.mo+dir;if(mo<1){mo=12;y--}if(mo>12){mo=1;y++}
+      const dim=new Date(Date.UTC(y,mo,0)).getUTCDate();curM=wallToM(y,mo,Math.min(p.d,dim),p.h,p.mi)}}
+  curM=clampM(curM);syncInputs();scheduleRender();
+}
+let holdT=null,holdI=null;
+function startHold(dir,btn){stopHold();anchorM=curM;hintFixed=null;btn.classList.add('held');stepOnce(dir);
+  holdT=setTimeout(()=>{holdI=setInterval(()=>stepOnce(dir),st.unit==='mi'?60:110)},380)}
+function stopHold(){clearTimeout(holdT);clearInterval(holdI);holdT=holdI=null;document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}
+for(const[id,dir]of[['back',-1],['fwd',1]]){const b=$(id);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){};startHold(dir,b)});
+  b.addEventListener('pointerup',stopHold);b.addEventListener('pointercancel',stopHold);b.addEventListener('lostpointercapture',stopHold);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('click',e=>{if(e.detail===0){anchorM=curM;hintFixed=null;stepOnce(dir)}})}
+document.addEventListener('keydown',e=>{if(st.tab!=='daily'||!$('modal').classList.contains('hidden')||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(!e.repeat){anchorM=curM;hintFixed=null}stepOnce(e.key==='ArrowLeft'?-1:1)}});
+function paintUnits(){document.querySelectorAll('#unitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.u===st.unit))}
+$('unitSeg').onclick=e=>{const u=e.target.dataset.u;if(!u)return;st.unit=u;save();paintUnits()};
+$('nowBtn').onclick=()=>{anchorM=null;hintFixed=null;curM=clampM(nowM());syncInputs();scheduleRender()};
+$('dDate').onchange=$('dTime').onchange=()=>{if(!$('dDate').value)return;anchorM=null;hintFixed=null;curM=clampM(fromLocal($('dDate').value,$('dTime').value||'12:00'));syncInputs();scheduleRender()};
+
+// display toggles
+const SHOW=[['outer','外行星'],['kar','Karaka'],['aru','AL / UL'],['upa','mn / gl']];
+function paintShow(){$('showChips').innerHTML=SHOW.map(([k,n])=>`<span class="chip ${st.show[k]?'sel':''}" data-s="${k}">${n}</span>`).join('')}
+$('showChips').onclick=e=>{const k=e.target.dataset.s;if(!k)return;st.show[k]=!st.show[k];save();paintShow();renderDaily()};
+
+// jump
+function fillJump(){$('jumpSel').innerHTML=`<option value="filter">依篩選（全部勾選的）</option><option value="as">上升點換星座</option>`+
+  PL.map((p,i)=>`<option value="${i}">${p.n}</option>`).join('');$('jumpSel').value=st.jump}
+$('jumpSel').onchange=()=>{st.jump=$('jumpSel').value;save()};
+const ascSign=m=>Math.floor(ascAt(m)/1800);
+function findAscChange(m,dir){const s0=ascSign(m);let a=m;
+  for(let k=0;k<200;k++){const b=a+dir*4;if(ascSign(b)!==s0){let lo=a,hi=b;for(let j=0;j<30;j++){const mid=(lo+hi)/2;if(ascSign(mid)===s0)lo=mid;else hi=mid}return hi}a=b}
+  return null}
+async function jump(dir){
+  const sel=st.jump;let target=null,label='';
+  if(sel==='as'){const t=findAscChange(dir>0?curM:curM-1,dir);
+    if(t!=null){target=Math.ceil(t);const s=ascSign(target+0.01);label=`<span style="color:var(--pas);font-weight:700">上升</span> 進入 ${sgName(s)} <span class="deg">${tstr(toLocalParts(t))}</span>`}}
+  else{const ok=sel==='filter'?passes:(e=>e[1]===+sel);
+    for(let d=decOf(utcYear(curM));d>=MINY&&d<=MAXY&&target==null;d+=10*dir){const ev=(await load(d)).ev;
+      if(dir>0){for(const e of ev)if(e[0]>curM-1+1e-6&&ok(e)){target=e[0]+1;label=evText(e)+` <span class="deg">${tstr(toLocalParts(e[0]))}</span>`;break}}
+      else{for(let i=ev.length-1;i>=0;i--){const e=ev[i];if(e[0]<curM-1-1e-6&&ok(e)){target=e[0]+1;label=evText(e)+` <span class="deg">${tstr(toLocalParts(e[0]))}</span>`;break}}}}}
+  if(target==null){hintFixed='<span class="h">這個方向在 1900–2050 範圍內沒有事件了。</span>';scheduleRender();return}
+  anchorM=null;curM=clampM(target);hintFixed=`<span class="h">${dir>0?'⏭ 跳到':'⏮ 跳回'}：</span>${label}`;syncInputs();scheduleRender()}
+$('jPrev').onclick=()=>jump(-1);$('jNext').onclick=()=>jump(1);
+
+// render
+const SOUTH={11:0,0:1,1:2,2:3,10:4,3:7,9:8,4:11,8:12,7:13,6:14,5:15};
+let rq=false,dToken=0;
+function scheduleRender(){if(rq)return;rq=true;requestAnimationFrame(()=>{rq=false;renderDaily();renderYoga()})}
+async function renderHint(tok){
+  if(hintFixed!=null){$('hint').innerHTML=hintFixed;return}
+  if(anchorM==null||Math.abs(curM-anchorM)<1e-9){$('hint').innerHTML='<span class="h">按住箭頭可以連續推進。推的時候跨過的事件會列在這裡。</span>';return}
+  const dir=curM>anchorM?1:-1;
+  const evs=(await eventsBetween(Math.min(anchorM,curM),Math.max(anchorM,curM))).filter(passes);
+  if(tok!==dToken)return;
+  if(dir<0)evs.reverse();
+  const moon=evs.filter(e=>e[1]===1),other=evs.filter(e=>e[1]!==1);
+  let h=`<span class="h">${dir>0?'往後':'往回'}跨過：</span>`;
+  if(!evs.length)h+='<span class="h">（沒有符合篩選的事件）</span>';
+  const show=moon.length<=3?evs:other;
+  h+=show.slice(0,8).map(e=>`<div>${evText(e)} <span class="deg">${(p=>`${p.mo}/${p.d} ${tstr(p)}`)(toLocalParts(e[0]))}</span></div>`).join('');
+  if(show.length>8)h+=`<div class="h">…另外 ${show.length-8} 件</div>`;
+  if(moon.length>3){const a=moon.filter(e=>e[2]===0).length,b=moon.filter(e=>e[2]===1).length;
+    h+=`<div>${plSpan(1)} <span class="h">換星座 ${a} 次、換星宿 ${b} 次</span></div>`}
+  $('hint').innerHTML=h}
+const NK_ROWS=[['Asc',-1],['Sun',0],['Moo',1],['Mar',2],['Mer',3],['Jup',4],['Ven',5],['Sat',6],['Rah',7],['Ket',8]];
+const pcx=i=>i<0?'var(--pas)':pc(i);
+async function renderNak(m,now,A,UP){
+  const tok=dToken;
+  let h='';
+  for(const[lbl,i]of NK_ROWS){const lon=i<0?A:now[i].lon,n=Math.floor(lon/800)%27,pada=Math.floor(lon/200)%4+1,L=vimLords(lon),pk=pushkarMarks(lon);
+    h+=`<tr><td style="color:${pcx(i)};font-weight:700">${lbl}</td><td style="color:${pc(L[0])}">${NK_J[n]}</td><td style="color:${pcx(i)}">${n+1}:${pada}${pk.nav?'*':''}${pk.bhaga?'+':''}</td>${L.map(p=>`<td class="l" style="color:${pc(p)}">${ABJ[p]}</td>`).join('')}</tr>`}
+  $('nkTable').innerHTML=h;
+  // "Pushkar, also": only points whose definitions were verified against Jyoti Star (9 charts)
+  const pts=[];
+  if(UP.gl!=null)pts.push(['Gul',UP.gl]);
+  if(UP.mn!=null)pts.push(['Mdi',UP.mn]);
+  const v=vedicSpan(m,st.loc);
+  if(v){const sunR=(await posAt((v.rise-JD_EPOCH)*1440))[0].lon,mins=(JD_EPOCH+m/1440-v.rise)*1440;
+    if(tok!==dToken)return;
+    pts.push(['BhL',(sunR+mins*15)%21600],['HoL',(sunR+mins*30)%21600])}
+  pts.push(['SrL',(A+21600*((now[1].lon%800)/800))%21600]);
+  pts.push(['Ura',now[9].lon],['Nep',now[10].lon],['Plu',now[11].lon]);
+  for(let hs=2;hs<=12;hs++)pts.push([hs<10?'Hs'+hs:'H'+hs,(A+1800*(hs-1))%21600]);
+  const hit=pts.filter(([,lon])=>pushkarMarks(((lon%21600)+21600)%21600).nav).map(x=>x[0]);
+  $('nkAlso').innerHTML=`<b>*Pushkar, also:</b>`+(hit.length?`<span>${hit.join(', ')}</span>`:'<span class="deg">（無）</span>');
+}
+function chartHTML(m,now,A,AL,UL,UP,K,showK,vis){const As=Math.floor(A/1800);
+  const by=Array.from({length:12},()=>[]);now.forEach((p,i)=>{if(vis(i))by[signOf(p.lon)].push(i)});
+  const lp=toLocalParts(m);let g='';
+  for(let c=0;c<16;c++){
+    if(c===5){g+=`<div class="center">${viewing?`<span class="nm">${esc(viewing.name)}</span>`:''}<b>${lp.y}/${lp.mo}/${lp.d}</b>週${WD[lp.wd]} ${tstr(lp)}<br>${esc(st.loc.name)}・${offStr(lp.off)}</div>`;continue}
+    if(c===6||c===9||c===10)continue;
+    const s=+Object.keys(SOUTH).find(k=>SOUTH[k]===c),house=(s-As+12)%12+1;
+    let inner=s===As?`<div class="pr" style="color:var(--pas)"><b>As</b><i>${fmtDeg(A)}</i></div>`:'';
+    inner+=by[s].map(i=>`<div class="pr" style="color:${pc(i)}"><b>${PL[i].k}</b><i>${fmtDeg(now[i].lon)}${now[i].R&&!NODE(i)?'<sup>R</sup>':''}</i>${showK&&K[i]?`<em class="k">${K[i]}</em>`:''}</div>`).join('');
+    for(const key of['mn','gl'])if(UP[key]!=null&&signOf(UP[key])===s)inner+=`<div class="pr" style="color:var(--pup)"><b>${key}</b><i>${fmtDeg(UP[key])}</i></div>`;
+    if(st.show.aru){if(s===AL)inner+=`<div class="pr" style="color:var(--par)"><b>AL</b><i>${fmtDeg(A)}</i></div>`;
+      if(s===UL)inner+=`<div class="pr" style="color:var(--par)"><b>UL</b><i>${fmtDeg(A)}</i></div>`}
+    g+=`<div class="cell${s===As?' asc':''}">${inner}<span class="sn">${house} ${SG[s][0]}</span></div>`}
+  return g}
+async function renderDaily(){
+  if(st.tab!=='daily')return;
+  const tok=++dToken,m=curM;
+  const[now,prev]=await Promise.all([posAt(m),posAt(m-1440)]);
+  if(tok!==dToken)return;
+  const A=ascAt(m),As=Math.floor(A/1800),An=Math.floor(A*27/21600),Ap=Math.floor(A*108/21600)%4+1;
+  const vis=i=>st.show.outer||!OUTER(i);
+  const K=karakas(now),showK=st.show.kar;
+  const AL=arudha(As,now),UL=arudha((As+11)%12,now);
+  const UP=st.show.upa?upagrahas(m):{mn:null,gl:null};
+  // table
+  $('dHead').innerHTML=`<tr><th>行星</th>${showK?'<th>Kar</th>':''}<th>星座</th><th>度數</th><th>星宿・足</th></tr>`;
+  let rows=`<tr><td><span class="pl" style="color:var(--pas)">上升</span></td>${showK?'<td></td>':''}<td>${SG[As][1]} <span class="deg">${SG[As][0]}</span></td><td>${fmtDeg(A)}</td><td>${NK[An][0]} ${NK[An][1]} <span class="deg">${Ap}足</span></td></tr>`;
+  rows+=now.map((p,i)=>{if(!vis(i))return'';const s=signOf(p.lon),n=Math.floor(p.lon*27/21600),pada=Math.floor(p.lon*108/21600)%4+1;
+    const chg=s!==signOf(prev[i].lon)||n!==Math.floor(prev[i].lon*27/21600);
+    return `<tr class="${chg?'chg':''}"><td>${plSpan(i)}${p.R&&!NODE(i)?' <span class="R">R</span>':''}</td>${showK?`<td class="kar">${K[i]||''}</td>`:''}<td>${SG[s][1]} <span class="deg">${SG[s][0]}</span>${digTag(i,s)}</td><td>${fmtDeg(p.lon)}</td><td>${NK[n][0]} ${NK[n][1]} <span class="deg">${pada}足</span></td></tr>`}).join('');
+  for(const[key,lbl,nm]of[['mn','mn','Mandi'],['gl','gl','Gulika']]){const v=UP[key];if(v==null)continue;
+    const s=signOf(v),n=Math.floor(v*27/21600),pada=Math.floor(v*108/21600)%4+1;
+    rows+=`<tr><td><span class="pl" style="color:var(--pup)">${nm} <span class="deg">${lbl}</span></span></td>${showK?'<td></td>':''}<td>${SG[s][1]} <span class="deg">${SG[s][0]}</span></td><td>${fmtDeg(v)}</td><td>${NK[n][0]} ${NK[n][1]} <span class="deg">${pada}足</span></td></tr>`}
+  // Arudhas carry the ascendant's degree within their sign (Jyoti Star convention)
+  if(st.show.aru)for(const[key,nm,sg]of[['AL','Arudha',AL],['UL','Upapada',UL]]){const v=sg*1800+(A%1800);
+    const n=Math.floor(v*27/21600),pada=Math.floor(v*108/21600)%4+1;
+    rows+=`<tr><td><span class="pl" style="color:var(--par)">${nm} <span class="deg">${key}</span></span></td>${showK?'<td></td>':''}<td>${SG[sg][1]} <span class="deg">${SG[sg][0]}</span></td><td>${fmtDeg(v)}</td><td>${NK[n][0]} ${NK[n][1]} <span class="deg">${pada}足</span></td></tr>`}
+  $('dTable').innerHTML=rows;
+  renderNak(m,now,A,UP);
+  // chart
+  const lp=toLocalParts(m);
+  $('chart').innerHTML=chartHTML(m,now,A,AL,UL,UP,K,showK,vis);
+  renderHint(tok);
+  const d0=wallToM(lp.y,lp.mo,lp.d,0,0),d1=(()=>{const d=new Date(Date.UTC(lp.y,lp.mo-1,lp.d+1));return wallToM(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate(),0,0)})();
+  const evs=(await eventsBetween(d0,d1)).filter(passes);
+  if(tok!==dToken)return;
+  $('dEvents').innerHTML=evs.length?evs.map(e=>`<div class="ev"><span class="t">${tstr(toLocalParts(e[0]))}</span><span>${evText(e)}</span></div>`).join(''):'<div class="note">（沒有符合篩選的事件）</div>';
+}
+
+// ================= Yoga tab =================
+let yToken=0,yRef='';
+const YREFS=['','上升','月亮','太陽'];
+function paintYRefs(){$('yRefs').innerHTML=YREFS.map(r=>`<span class="chip ${yRef===r?'sel':''}" data-r="${r}">${r||'全部'}</span>`).join('')}
+$('yRefs').onclick=e=>{const r=e.target.dataset.r;if(r===undefined)return;yRef=r;paintYRefs();renderYoga()};
+$('yQuery').oninput=()=>renderYoga();
+$('yGender').onchange=()=>{st.yGender=$('yGender').value;save();renderYoga()};
+function yMatchRef(y){if(!yRef)return true;const refs=(y.res&&y.res.refs)||[];
+  if(refs.length)return refs.includes(yRef);
+  if(yRef==='月亮')return y.cat==='月亮瑜珈';if(yRef==='太陽')return y.cat==='太陽瑜珈';
+  return y.cat!=='月亮瑜珈'&&y.cat!=='太陽瑜珈'}
+function yItem(y,open){const r=y.res||{st:'no',why:[],refs:[],tags:[]},lbl={yes:'成立',near:'接近',no:'未成立'}[r.st];
+  return `<details class="yg"${open?' open':''}><summary><span class="zh">${esc(y.zh)}</span><span class="en">${esc(y.en)}</span><span class="yb ${r.st}">${lbl}</span>${(r.refs||[]).map(x=>`<span class="yb ref">${esc(x)}</span>`).join('')}${(r.tags||[]).map(x=>`<span class="yb t">${esc(x)}</span>`).join('')}</summary>
+    <div class="ybody"><h4>定義（整理自講義）</h4><div>${esc(y.def)}</div><h4>這張盤</h4><ul>${(r.why||[]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div></details>`}
+async function renderYoga(){
+  if(st.tab!=='yoga')return;const tok=++yToken,m=curM;
+  const now=await posAt(m);if(tok!==yToken)return;
+  const A=ascAt(m),As=Math.floor(A/1800),K=karakas(now),AL=arudha(As,now),UL=arudha((As+11)%12,now);
+  const UP=st.show.upa?upagrahas(m):{mn:null,gl:null},vis=i=>st.show.outer||!OUTER(i);
+  $('yChart').innerHTML=chartHTML(m,now,A,AL,UL,UP,K,st.show.kar,vis);
+  const v=vedicSpan(m,st.loc);
+  let gender=st.yGender||'';
+  if(viewing&&viewing.gender){gender=viewing.gender;$('yGenderNote').textContent=`（來自「我的星盤」：${esc(viewing.name)}）`}else $('yGenderNote').textContent='';
+  $('yGender').value=gender;
+  const list=YOGA.evaluate({lon:now.map(p=>p.lon),R:now.map(p=>p.R),asc:A,night:v?v.night:null,gender:gender||null});
+  const q=$('yQuery').value.trim().toLowerCase();
+  const shown=list.filter(y=>yMatchRef(y)&&(!q||y.zh.toLowerCase().includes(q)||y.en.toLowerCase().includes(q)||y.cat.includes(q)));
+  const hit=shown.filter(y=>y.res.st==='yes'),near=shown.filter(y=>y.res.st==='near');
+  $('yHitTitle').textContent=`這張盤成立的 Yoga（${hit.length}）`;$('yNearTitle').textContent=`接近成立（${near.length}）`;
+  $('yHit').innerHTML=hit.length?hit.map(y=>yItem(y)).join(''):'<div class="empty">沒有</div>';
+  $('yNear').innerHTML=near.length?near.map(y=>yItem(y)).join(''):'<div class="empty">沒有</div>';
+  let h='',last='';for(const y of shown){if(y.cat!==last){h+=`<div class="ycat">${esc(y.cat)}</div>`;last=y.cat}h+=yItem(y)}
+  $('yAll').innerHTML=h||'<div class="empty">沒有符合的 yoga</div>';
+}
+paintYRefs();
+
+// ================= saved charts: storage =================
+// Cloud (artifact db, owner-only) when available; otherwise this browser's localStorage.
+const LKEY='transitSaved';
+const store={mode:'pending',db:null,charts:[],tags:DEFAULT_TAGS.slice(),listeners:[],
+  emit(){this.listeners.forEach(f=>f())}};
+function localLoad(){try{const o=JSON.parse(localStorage.getItem(LKEY)||'{}');store.charts=o.charts||[];store.tags=o.tags||DEFAULT_TAGS.slice()}catch(e){}}
+function localSave(){try{localStorage.setItem(LKEY,JSON.stringify({charts:store.charts,tags:store.tags}));return true}catch(e){return false}}
+function useLocal(){store.mode='local';localLoad();store.emit()}
+async function initStore(){
+  let db=null;
+  try{if(window.claude&&typeof window.claude.use==='function')db=await window.claude.use('db')}catch(e){db=null}
+  if(!db){useLocal();return}
+  store.db=db;store.mode='cloud-loading';store.emit();
+  const timer=setTimeout(()=>{if(store.mode==='cloud-loading'){store.mode='cloud-slow';store.emit()}},10000);
+  db.collection('charts').onSnapshot(snap=>{
+    store.charts=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
+    if(!snap.metadata.fromCache){clearTimeout(timer);store.mode='cloud'}store.emit()},
+    err=>{clearTimeout(timer);store.mode='cloud-error';store.err=err&&err.code;store.emit()});
+  db.doc('meta/tags').onSnapshot(snap=>{const d=snap.exists?snap.data():null;
+    store.tags=d&&Array.isArray(d.list)&&d.list.length?d.list.slice():DEFAULT_TAGS.slice();store.emit()},()=>{});
+}
+function newId(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+async function putChart(c){
+  const body=Object.assign({},c);delete body.id;
+  if(store.db){await store.db.collection('charts').doc(c.id).set(body);return}
+  const i=store.charts.findIndex(x=>x.id===c.id);if(i>=0)store.charts[i]=c;else store.charts.push(c);
+  if(!localSave())throw{code:'local_full'};store.emit()}
+async function delChart(id){
+  if(store.db){await store.db.collection('charts').doc(id).delete();return}
+  store.charts=store.charts.filter(x=>x.id!==id);localSave();store.emit()}
+async function putTags(list){
+  if(store.db){await store.db.doc('meta/tags').set({list});return}
+  store.tags=list;localSave();store.emit()}
+function allTags(){const s=new Set(store.tags);store.charts.forEach(c=>(c.tags||[]).forEach(t=>s.add(t)));return[...s]}
+function errText(e){const c=e&&e.code;
+  if(c==='quota_exceeded')return'雲端空間已滿，請先刪掉一些星盤。';
+  if(c==='local_full')return'這台裝置的儲存空間已滿。';
+  if(c==='revoked'||c==='not_granted')return'目前沒有寫入權限。';
+  return'儲存失敗，請稍後再試一次。'}
+
+// ================= saved charts: UI =================
+function chartWhen(c){const p=partsFor(c.loc,c.m);return `${p.y}/${p.mo}/${p.d} ${tstr(p)}`}
+function renderStoreStatus(){const m=store.mode;
+  $('storeStatus').textContent=m==='cloud'?'☁️ 已同步到雲端，手機電腦都看得到':m==='cloud-loading'?'☁️ 連線中…':m==='cloud-slow'?'☁️ 雲端暫時連不上，顯示的可能不是最新資料':
+    m==='cloud-error'?'☁️ 雲端讀取失敗，請重新整理頁面':m==='local'?'📱 只存在這台裝置（這個網址沒有雲端）':'連線中…'}
+function renderSaved(){
+  renderStoreStatus();if(st.tab!=='saved')return;
+  const tags=allTags();
+  if(st.stag&&!tags.includes(st.stag))st.stag='';
+  $('sTags').innerHTML=`<span class="chip ${!st.stag?'sel':''}" data-tag="">全部</span>`+tags.map(t=>`<span class="chip ${st.stag===t?'sel':''}" data-tag="${esc(t)}">${esc(t)}</span>`).join('');
+  const q=$('sQuery').value.trim().toLowerCase();
+  const list=store.charts.filter(c=>(!st.stag||(c.tags||[]).includes(st.stag))&&(!q||(c.name||'').toLowerCase().includes(q)||(c.note||'').toLowerCase().includes(q)))
+    .sort((a,b)=>(b.updated||0)-(a.updated||0));
+  if(store.mode==='cloud-loading'&&!store.charts.length){$('sList').innerHTML='<div class="empty">載入中…</div>';return}
+  if(!list.length){$('sList').innerHTML=`<div class="empty">${store.charts.length?'沒有符合的星盤':'還沒有存任何星盤。<br>在「推進看盤」按「＋ 儲存這張盤」，或按上面的「＋ 新增」。'}</div>`;return}
+  $('sList').innerHTML=list.map(c=>`<div class="saved" data-id="${esc(c.id)}">
+    <div class="t1">${esc(c.name)}</div>
+    <div class="t2">${chartWhen(c)}・${esc(c.loc.name)}</div>
+    <div style="margin-top:3px">${(c.tags||[]).map(t=>`<span class="ut">${esc(t)}</span>`).join('')}</div>
+    ${c.note?`<div class="t3">${esc(c.note)}</div>`:''}</div>`).join('');
+}
+store.listeners.push(renderSaved);
+store.listeners.push(()=>{if(viewing){const v=store.charts.find(c=>c.id===viewing.id);if(v&&v!==viewing){viewing=v;setViewing(v,true)}}});
+$('sTags').onclick=e=>{const t=e.target.dataset.tag;if(t===undefined)return;st.stag=t;save();renderSaved()};
+$('sQuery').oninput=renderSaved;
+$('sList').onclick=e=>{const el=e.target.closest('[data-id]');if(!el)return;const c=store.charts.find(x=>x.id===el.dataset.id);if(c)openSaved(c)};
+function openSaved(c){st.loc=Object.assign({},c.loc);save();curM=c.m;anchorM=null;hintFixed=null;setViewing(c);syncInputs();tab('daily')}
+function setViewing(c,quiet){viewing=c;$('savedBanner').classList.toggle('hidden',!c);
+  if(c)$('savedName').textContent=`📌 ${c.name}`;if(!quiet)scheduleRender();else scheduleRender()}
+$('bannerClose').onclick=()=>setViewing(null);
+$('bannerEdit').onclick=()=>{if(viewing)editDialog(viewing)};
+$('saveBtn').onclick=()=>editDialog(null,{m:curM,loc:Object.assign({},st.loc)});
+$('sNew').onclick=()=>editDialog(null,{m:Math.round(clampM(nowM())),loc:Object.assign({},st.loc),fresh:true});
+
+// dialog
+function closeModal(){$('modal').classList.add('hidden');$('sheet').innerHTML=''}
+$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
+function editDialog(existing,seed){
+  const c=existing?Object.assign({},existing,{tags:(existing.tags||[]).slice(),loc:Object.assign({},existing.loc)})
+    :{id:newId(),name:'',note:'',tags:[],m:Math.round(seed.m),loc:seed.loc};
+  const p=partsFor(c.loc,c.m);
+  let sel=new Set(c.tags);
+  $('sheet').innerHTML=`<h2>${existing?'編輯星盤':'儲存星盤'}</h2>
+   <div class="field"><label>名稱</label><input type="text" id="fName" maxlength="80" placeholder="例如：金星入天秤、黃仁勳回到 NVIDIA、小明本命盤"></div>
+   <div class="field"><label>日期時間（${esc(c.loc.name)} 當地時間）</label>
+     <div class="row"><input type="date" id="fDate" min="1900-01-01" max="2050-12-31" value="${dstr(p)}"><input type="time" id="fTime" step="60" value="${tstr(p)}"></div>
+     <div class="note">${seed&&seed.fresh?'輸入出生或事件的時間。地點是頁面上方目前選的地點，要換地點請先在上方換好。':'地點：'+esc(c.loc.name)+'（'+c.loc.lat.toFixed(4)+', '+c.loc.lon.toFixed(4)+'）'}</div></div>
+   <div class="field"><label>性別（Maha Bhagya 等 yoga 會用到）</label><select id="fGender"><option value="">未填</option><option value="m">男</option><option value="f">女</option></select></div>
+   <div class="field"><label>標籤（可以選多個）</label><div class="chips" id="fTags" style="margin-top:0"></div>
+     <div class="row" style="margin-top:6px"><input type="text" id="fNewTag" maxlength="20" placeholder="新增標籤，例如 名人、好友、市場" style="flex:1"><button class="btn" id="fAddTag">加入</button></div></div>
+   <div class="field"><label>備註</label><textarea id="fNote" maxlength="5000" placeholder="發生了什麼事、你觀察到什麼"></textarea></div>
+   <div class="note" id="fErr" style="color:var(--dbc)"></div>
+   <div class="row" style="margin-top:12px;justify-content:space-between">
+     <span>${existing?'<button class="btn danger" id="fDel">刪除</button>':''}</span>
+     <span class="row"><button class="btn" id="fCancel">取消</button><button class="btn pri" id="fSave">儲存</button></span></div>`;
+  $('fName').value=c.name||'';$('fNote').value=c.note||'';$('fGender').value=c.gender||'';
+  const paintTags=()=>{const tags=[...new Set([...allTags(),...sel])];
+    $('fTags').innerHTML=tags.map(t=>`<span class="chip ${sel.has(t)?'sel':''}" data-t="${esc(t)}">${esc(t)}</span>`).join('')};
+  paintTags();
+  $('fTags').onclick=e=>{const t=e.target.dataset.t;if(t===undefined)return;sel.has(t)?sel.delete(t):sel.add(t);paintTags()};
+  $('fAddTag').onclick=async()=>{const t=$('fNewTag').value.trim();if(!t)return;sel.add(t);$('fNewTag').value='';
+    if(!store.tags.includes(t)){try{await putTags([...store.tags,t])}catch(e){}}paintTags()};
+  $('fNewTag').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('fAddTag').click()}};
+  $('fCancel').onclick=closeModal;
+  if(existing)$('fDel').onclick=async()=>{
+    if($('fDel').dataset.armed!=='1'){$('fDel').dataset.armed='1';$('fDel').textContent='確定刪除？';return}
+    try{await delChart(c.id);if(viewing&&viewing.id===c.id)setViewing(null);closeModal()}catch(e){$('fErr').textContent=errText(e)}};
+  $('fSave').onclick=async()=>{
+    const name=$('fName').value.trim();if(!name){$('fErr').textContent='請輸入名稱。';$('fName').focus();return}
+    const ds=$('fDate').value,ts=$('fTime').value||'12:00';if(!ds){$('fErr').textContent='請輸入日期。';return}
+    const[y,mo,d]=ds.split('-').map(Number),[h,mi]=ts.split(':').map(Number);
+    const rec={id:c.id,name,note:$('fNote').value.trim(),gender:$('fGender').value||null,tags:[...sel],m:Math.round(wallToMFor(c.loc,y,mo,d,h,mi)),loc:c.loc,
+      created:c.created||Date.now(),updated:Date.now()};
+    $('fSave').disabled=true;$('fSave').textContent='儲存中…';
+    try{await putChart(rec);closeModal();
+      if(existing&&viewing&&viewing.id===rec.id){viewing=rec;curM=rec.m;syncInputs();setViewing(rec)}
+      else if(!existing&&st.tab==='daily'){setViewing(rec)}
+      else if(!existing)renderSaved()}
+    catch(e){$('fErr').textContent=errText(e);$('fSave').disabled=false;$('fSave').textContent='儲存'}};
+  $('modal').classList.remove('hidden');setTimeout(()=>{const f=$('fName');if(f)f.focus()},50);
+}
+
+// export / import
+$('sExport').onclick=async()=>{
+  const data=JSON.stringify({app:'transit-ephemeris',version:1,exported:new Date().toISOString(),tags:store.tags,charts:store.charts},null,1);
+  const fn=`我的星盤-${new Date().toISOString().slice(0,10)}.json`;
+  let dl=null;try{if(window.claude&&window.claude.use)dl=await window.claude.use('downloads')}catch(e){}
+  if(dl){try{await dl.save({filename:fn,data});return}catch(e){}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();
+    if(!dl)return}catch(e){}
+  $('sheet').innerHTML=`<h2>匯出</h2><div class="note">這裡沒辦法直接下載，請全選複製下面的內容，存成 .json 檔。</div><textarea style="min-height:240px" readonly>${esc(data)}</textarea><div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn" id="xClose">關閉</button></div>`;
+  $('xClose').onclick=closeModal;$('modal').classList.remove('hidden')};
+$('sImport').onclick=()=>$('importFile').click();
+$('importFile').onchange=async()=>{const f=$('importFile').files[0];$('importFile').value='';if(!f)return;
+  let o;try{o=JSON.parse(await f.text())}catch(e){alertSheet('這個檔案讀不出來，請確認是從這裡匯出的 .json 檔。');return}
+  const list=(o&&Array.isArray(o.charts)?o.charts:[]).filter(c=>c&&c.id&&c.name&&typeof c.m==='number'&&c.loc&&typeof c.loc.lat==='number');
+  if(!list.length){alertSheet('檔案裡沒有找到星盤。');return}
+  let n=0,fail=0;for(const c of list){const cur=store.charts.find(x=>x.id===c.id);if(cur&&(cur.updated||0)>=(c.updated||0))continue;
+    try{await putChart({id:String(c.id),name:String(c.name).slice(0,80),note:String(c.note||'').slice(0,5000),gender:(c.gender==='m'||c.gender==='f')?c.gender:null,tags:(c.tags||[]).map(String).slice(0,20),
+      m:c.m,loc:{c:+c.loc.c||0,ct:+c.loc.ct||0,name:String(c.loc.name||''),lat:+c.loc.lat,lon:+c.loc.lon,tz:c.loc.tz?String(c.loc.tz):null,off:c.loc.off==null?null:+c.loc.off},
+      created:+c.created||Date.now(),updated:+c.updated||Date.now()});n++}catch(e){fail++}}
+  if(Array.isArray(o.tags)){const merged=[...new Set([...store.tags,...o.tags.map(String)])];if(merged.length!==store.tags.length){try{await putTags(merged)}catch(e){}}}
+  alertSheet(`匯入完成：新增或更新 ${n} 張${fail?`，${fail} 張失敗`:''}。已經有、而且比較新的會跳過。`)};
+function alertSheet(msg){$('sheet').innerHTML=`<div style="padding:6px 0 10px">${esc(msg)}</div><div class="row" style="justify-content:flex-end"><button class="btn pri" id="aOk">好</button></div>`;
+  $('aOk').onclick=closeModal;$('modal').classList.remove('hidden')}
+
+// ================= tabs / init =================
+function tab(t){st.tab=t;save();
+  for(const[b,v,k]of[['tEvents','vEvents','events'],['tDaily','vDaily','daily'],['tYoga','vYoga','yoga'],['tSaved','vSaved','saved']]){$(b).classList.toggle('on',t===k);$(v).classList.toggle('hidden',t!==k)}
+  if(t==='daily')renderDaily();else if(t==='events')renderEvents();else if(t==='yoga')renderYoga();else renderSaved();
+  if(location.hash!=='#'+t)history.replaceState(null,'','#'+t)}
+$('tEvents').onclick=()=>tab('events');$('tDaily').onclick=()=>tab('daily');$('tYoga').onclick=()=>tab('yoga');$('tSaved').onclick=()=>tab('saved');
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['events','daily','yoga','saved'].includes(h))tab(h)});
+$('from').value=clampDate(dstr(toLocalParts(nowM())));$('to').value=clampDate(addDays($('from').value,90));
+chips();paintUnits();paintShow();fillJump();syncInputs();
+const h0=location.hash.slice(1);tab(['events','daily','yoga','saved'].includes(h0)?h0:(['events','daily','yoga','saved'].includes(st.tab)?st.tab:'events'));
+initStore();
+if(/\/transit\/?(index\.html)?$/.test(location.pathname))$('homeLink').classList.remove('hidden');
+</script>
+</body>
+</html>
