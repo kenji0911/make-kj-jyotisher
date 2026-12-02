@@ -66,10 +66,20 @@ details ol{padding-left:20px;margin-top:6px}
 .footrow{display:flex;justify-content:center;gap:10px;margin-top:18px}
 svg text{font-family:inherit}
 .view{display:none}.view.on{display:block}
+.search{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px 12px;font-size:15px;font-family:inherit;margin-top:6px}
+.search:focus{outline:none;border-color:var(--saf)}
+.chap{margin-top:18px}
+.chaph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chaph h2{font-size:15px;color:var(--saf);font-weight:600}
+.note h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.note ul{padding-left:18px;font-size:14.5px}
+.note li{margin:4px 0}
+mark{background:rgba(232,163,61,.35);color:var(--ink);border-radius:3px;padding:0 1px}
+.empty{color:var(--muted);text-align:center;padding:24px 0;font-size:14px}
 </style>
 </head>
 <body>
-<header><h1>吠陀占星練習</h1><p>星座 × 行星 隨身題庫</p></header>
+<header><h1>吠陀占星練習</h1><p>星座 × 行星 × 宮位 隨身題庫</p></header>
 <main>
 
 <section id="v-quiz" class="view on">
@@ -103,12 +113,20 @@ svg text{font-family:inherit}
   <div class="lbl">選擇要驗收的表</div>
   <div class="chips" id="examChips"></div>
   <p style="font-size:13px;color:var(--muted);margin-top:8px">照講義原表逐格填空。填完按「對答案」，答錯的格子會顯示正解。</p>
+  <p id="examHint" style="font-size:12.5px;color:var(--muted);margin-top:4px;display:none">十二宮表：梵文可省略 Bhava；主要性質寫出的詞都要正確、且至少寫出一半；徵象星要寫齊，順序不拘，可寫中文或英文縮寫（如 Sa、Ma）。多個項目用「、」或空格隔開。</p>
   <div class="tblwrap" id="examBox"></div>
   <div class="footrow">
     <button class="btn" id="examCheck">對答案</button>
     <button class="btn ghost" id="examReset">清空重填</button>
   </div>
   <div class="scorebar"><span id="examScore"></span></div>
+</section>
+
+<section id="v-notes" class="view">
+  <div class="lbl">章節</div>
+  <div class="chips" id="noteChips"></div>
+  <input class="search" id="noteQ" type="search" placeholder="搜尋筆記關鍵字（例：凶宮、徵象星、Moksha）">
+  <div id="noteBox"></div>
 </section>
 
 <section id="v-wheel" class="view">
@@ -125,9 +143,13 @@ svg text{font-family:inherit}
 <nav>
   <button data-v="quiz" class="on">練習</button>
   <button data-v="exam">整表驗收</button>
+  <button data-v="notes">筆記</button>
   <button data-v="wheel">輪盤</button>
   <a href="transit/">行運星曆</a>
 </nav>
+
+<!-- 講義章節資料：新增章節時在這裡加一行 -->
+<script src="chapters/bhava-10.js"></script>
 
 <script>
 /* ================= 資料層（題庫）=================
@@ -312,10 +334,20 @@ PLANETS.forEach(pl=>{
     text:pl.p+'的種姓是？',ansDisp:pl.caste,accept:[norm(pl.caste)],pool:Object.values(CASTE),rule:PCASTERULE,mn:null}));
 });
 
+/* ================= 講義章節（chapters/*.js）================= */
+const CHAPTERS=window.CHAPTERS||[];
+CHAPTERS.forEach(ch=>(ch.questions||[]).forEach(q=>{
+  const acc=(q.accept||[]).map(norm).filter(Boolean);
+  addQ(ch.chapterId,q.wkey,q.cat,()=>({text:q.text,ansDisp:q.ansDisp,accept:acc,pool:q.pool&&q.pool.length?q.pool:[q.ansDisp],
+    rule:q.rule||null,mn:q.mn||null,mcOnly:!!q.mcOnly||!acc.length}));
+}));
+
 /* ================= 練習頁 ================= */
-const BANKS=[{id:'all',label:'全部'},{id:'sign',label:'講義一：星座'},{id:'planet',label:'講義二：行星'}];
+const BANKS=[{id:'all',label:'全部'},{id:'sign',label:'講義一：星座'},{id:'planet',label:'講義二：行星'}]
+  .concat(CHAPTERS.filter(ch=>(ch.questions||[]).length).map(ch=>({id:ch.chapterId,label:ch.bankLabel||ch.chapterTitle})));
+const BANKLBL=Object.fromEntries(BANKS.map(b=>[b.id,b.label]));
 const MODES=[{id:'mix',label:'混合'},{id:'mc',label:'選擇題'},{id:'fill',label:'填空'}];
-let bank=store.bank||'all',mode=store.mode||'mix',cur=null,lastKey='',good=0,tot=0,streak=0;
+let bank=BANKS.some(b=>b.id===store.bank)?store.bank:'all',mode=store.mode||'mix',cur=null,lastKey='',good=0,tot=0,streak=0;
 function chips(el,items,cur,fn){
   el.innerHTML='';items.forEach(it=>{
     const b=document.createElement('button');b.className='chip'+(it.id===cur?' on':'');b.textContent=it.label;
@@ -338,7 +370,7 @@ function nextQ(){
   let d=null,tries=0;
   while(!d&&tries++<30){const q=pickQ();d=q.gen();if(d)d._q=q}
   cur=d;lastKey=d._q.wkey;
-  $('#qcat').textContent=(d._q.bank==='sign'?'講義一 · ':'講義二 · ')+d._q.cat;
+  $('#qcat').textContent=(BANKLBL[d._q.bank]||'')+' · '+d._q.cat;
   $('#qtext').textContent=d.text;
   $('#fb').style.display='none';$('#miniwheel').innerHTML='';
   const useFill=(mode==='fill'||(mode==='mix'&&Math.random()<0.45))&&!d.mcOnly&&d.accept.length;
@@ -380,13 +412,28 @@ $('#nextBtn').onclick=nextQ;
 $('#resetBtn').onclick=()=>{if(confirm('清除錯題權重與練習紀錄？')){store.w={};good=0;tot=0;streak=0;save();updBar();nextQ()}};
 
 /* ================= 整表驗收 ================= */
-const EXAMS=[{id:'sign',label:'星座表'},{id:'planet',label:'行星表'}];
+const EXAMS=[{id:'sign',label:'星座表'},{id:'planet',label:'行星表'}]
+  .concat(CHAPTERS.filter(ch=>ch.examTable).map(ch=>({id:ch.examTable.id,label:ch.examTable.label,tbl:ch.examTable})));
+// 多個項目的格子：徵象星要寫齊（不分順序）；性質寫出的詞都要在答案裡、且至少寫出一半
+const splitItems=v=>String(v||'').split(/[、,，;；\/／\s]+/).map(x=>x.trim()).filter(Boolean);
+function planetSetCheck(ans){const want=splitItems(ans).map(norm);
+  const alias=x=>{const n=norm(x);for(const [p,al] of Object.entries(PAL))if(n===norm(p)||al.includes(n))return norm(p);return n};
+  return v=>{const got=[...new Set(splitItems(v).map(alias))];return got.length===want.length&&want.every(w=>got.includes(w))}}
+function itemsCheck(ans){const want=splitItems(ans).map(norm);
+  return v=>{const got=splitItems(v).map(norm);if(!got.length)return false;
+    const hit=got.filter(g=>want.some(w=>w===g||(g.length>=2&&w.includes(g))));
+    return hit.length===got.length&&hit.length>=Math.ceil(want.length/2)}}
+function sanskritCheck(ans){const a=norm(ans),b=a.replace(/bhava$/,'');return v=>{const n=norm(v);return n===a||n===b||n+'bhava'===a}}
 let exam=EXAMS[0].id,cells=[];
 function buildExam(){
   cells=[];const box=$('#examBox');$('#examScore').textContent='';
   let h='<table>';
-  const cell=(accept,ansDisp)=>{const id=cells.length;cells.push({accept,ansDisp});return `<td data-c="${id}"><input autocomplete="off" autocapitalize="off"></td>`};
-  if(exam==='sign'){
+  const cell=(accept,ansDisp,check)=>{const id=cells.length;cells.push({accept,ansDisp,check});return `<td data-c="${id}"><input autocomplete="off" autocapitalize="off"></td>`};
+  const ex=EXAMS.find(e=>e.id===exam);
+  if(ex&&ex.tbl){
+    const t=ex.tbl;h+='<tr>'+t.columns.map(c=>`<th>${c}</th>`).join('')+'</tr>';
+    t.rows.forEach(r=>{h+=`<tr><td class="rowh">${r.house}</td>`+cell(null,r.sanskrit,sanskritCheck(r.sanskrit))+cell(null,r.nature,itemsCheck(r.nature))+cell(null,r.karaka,planetSetCheck(r.karaka))+'</tr>'});
+  }else if(exam==='sign'){
     h+='<tr><th>星座</th><th>掌管行星</th><th>分類</th><th>元素</th><th>種姓</th><th>陰陽</th></tr>';
     SIGNS.forEach(s=>{h+=`<tr><td class="rowh">${s.i}. ${s.name}</td>`+cell(planetAccept(s.ruler),s.ruler)+cell([norm(s.cls)],s.cls)+cell([norm(s.el)],s.el)+cell([norm(s.caste)],s.caste)+cell([norm(s.yy)],s.yy)+'</tr>'});
   }else{
@@ -404,14 +451,14 @@ $('#examCheck').onclick=()=>{
   document.querySelectorAll('#examBox td[data-c]').forEach(td=>{
     const c=cells[+td.dataset.c],inp=td.querySelector('input');n++;
     td.classList.remove('cok','cbad');const fx=td.querySelector('.ansfix');if(fx)fx.remove();
-    if(matchAns(c.accept,inp.value)){td.classList.add('cok');ok++}
+    if(c.check?c.check(inp.value):matchAns(c.accept,inp.value)){td.classList.add('cok');ok++}
     else{td.classList.add('cbad');const sp=document.createElement('span');sp.className='ansfix';sp.textContent=c.ansDisp;td.appendChild(sp)}
   });
   $('#examScore').innerHTML=`本次驗收 <b style="color:var(--saf)">${ok} / ${n}</b>`;
 };
 $('#examReset').onclick=buildExam;
 chipsExam();
-function chipsExam(){chips($('#examChips'),EXAMS,exam,id=>{exam=id;chipsExam();buildExam()})}
+function chipsExam(){chips($('#examChips'),EXAMS,exam,id=>{exam=id;chipsExam();buildExam()});$('#examHint').style.display=EXAMS.find(e=>e.id===exam).tbl?'block':'none'}
 
 /* ================= 輪盤頁 ================= */
 function renderBigWheel(hi){
@@ -429,13 +476,33 @@ function renderBigWheel(hi){
   });
 }
 
+/* ================= 筆記頁 ================= */
+let noteChap='all';
+const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hl(text,q){const e=escH(text);if(!q)return e;const qe=escH(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return e.replace(new RegExp(qe,'gi'),m=>`<mark>${m}</mark>`)}
+function renderNotes(){
+  chips($('#noteChips'),[{id:'all',label:'全部'}].concat(CHAPTERS.map(ch=>({id:ch.chapterId,label:ch.bankLabel||ch.chapterTitle}))),noteChap,id=>{noteChap=id;renderNotes()});
+  const q=$('#noteQ').value.trim(),ql=q.toLowerCase();let h='';
+  CHAPTERS.filter(ch=>noteChap==='all'||ch.chapterId===noteChap).forEach(ch=>{
+    const notes=(ch.notes||[]).map(n=>({n,pts:n.points.filter(p=>!ql||p.toLowerCase().includes(ql)||n.title.toLowerCase().includes(ql))}))
+      .filter(x=>x.pts.length);
+    if(!notes.length)return;
+    const hasQ=(ch.questions||[]).length;
+    h+=`<div class="chap"><div class="chaph"><h2>${escH(ch.chapterTitle)}</h2>${hasQ?`<button class="chip" data-practice="${escH(ch.chapterId)}">練習本章題庫 (${hasQ})</button>`:''}</div>`;
+    notes.forEach(({n,pts})=>{h+=`<div class="card note"><h3>${hl(n.title,q)}</h3><ul>${pts.map(p=>`<li>${hl(p,q)}</li>`).join('')}</ul></div>`});
+    h+='</div>';
+  });
+  $('#noteBox').innerHTML=h||'<div class="empty">找不到符合的筆記</div>';
+}
+$('#noteQ').oninput=renderNotes;
+$('#noteBox').onclick=e=>{const b=e.target.closest('[data-practice]');if(!b)return;
+  bank=b.dataset.practice;store.bank=bank;save();renderChips();nextQ();showView('quiz');window.scrollTo(0,0)};
+
 /* ================= 導覽 ================= */
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
-  $('#v-'+b.dataset.v).classList.add('on');
-});
-renderChips();updBar();nextQ();buildExam();renderBigWheel();
+function showView(v){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showView(b.dataset.v));
+renderChips();updBar();nextQ();buildExam();renderBigWheel();renderNotes();
 </script>
 </body>
 </html>
